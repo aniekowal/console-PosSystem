@@ -42,3 +42,4 @@ Uwaga! Metody nie maja walidowac niczego poza tym co robia (metody sprawdzaja ty
 #### JsonMethods 
 - [X] Serializacja plików
 - [X] Deserializacja plików
+Wazna uwaga! Kiedys zostanie dodana metoda liczenia hashy aby móc weryfikowac pliki, te funckje beda sie kiedys tym zajmować

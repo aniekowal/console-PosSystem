@@ -86,22 +86,46 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
     }
 
 
-    public async Task<bool> TryLoadAsync()
+    public async Task<IOStatus> TryLoadAsync()
     {
-        throw new NotImplementedException();
+        IOStatus Deserializestatus;
+        List<T> TempList;
+        (TempList, Deserializestatus) = await JsonMethods.DeserializationAsync<T>(Path.Combine(_path, "save.json"));
+
+        if (Deserializestatus != IOStatus.Success)
+        {
+            return Deserializestatus;
+        }
+        else
+        {
+            SetList(TempList);
+            return IOStatus.Success;
+        }
     }
 
-    public async Task<bool> TryLoadBackupAsync(string name)
+    public async Task<IOStatus> TryLoadBackupAsync(string name)
     {
-        throw new NotImplementedException();
+        IOStatus Deserializestatus;
+        List<T> TempList;
+        (TempList, Deserializestatus) = await JsonMethods.DeserializationAsync<T>(Path.Combine(backupPath(), name));
+
+        if (Deserializestatus != IOStatus.Success)
+        {
+            return Deserializestatus;
+        }
+        else
+        {
+            SetList(TempList);
+            return IOStatus.Success;
+        }
     }
 
     public List<string> ListBackups()
     {
         var tempList = new List<string>();
-        foreach (string filePath in Directory.GetFiles(Path.Combine(_path, "backup")))
+        foreach (string filePath in Directory.GetFiles(backupPath()))
         {
-            tempList.Add(Path.GetFileName(filePath));
+            if(filePath.Contains("json"))tempList.Add(Path.GetFileName(filePath));
         }
         return tempList;
     }
