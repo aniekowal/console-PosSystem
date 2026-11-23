@@ -33,4 +33,13 @@ static class IOMethods
         catch(IOException){return IOStatus.IoError;}
 
     }
+
+    public static IOStatus AddDirectory(string dir)
+    {
+        try{Directory.CreateDirectory(dir); return IOStatus.Success;}
+        catch(UnauthorizedAccessException) {return IOStatus.AccessDenied;}
+        catch(DirectoryNotFoundException)  {return IOStatus.DirectoryNotFound;}
+        catch(IOException){return IOStatus.IoError;}
+
+    }
 }

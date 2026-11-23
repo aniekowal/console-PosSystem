@@ -69,6 +69,12 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
         IOStatus FileMoveStatus;
         if(File.Exists(Path.Combine(_path, "save.json")))
         {
+            FileMoveStatus = IOMethods.AddDirectory(backupPath());
+            if(FileMoveStatus != IOStatus.Success)
+            {
+                clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
+                return (FileMoveStatus,clearCode); 
+            }
             FileMoveStatus = IOMethods.TryReplace(Path.Combine(_path,"savetemp.json"),Path.Combine(_path,"save.json"),backupJsonPath(date,nameCounter));
         }
         else
@@ -129,5 +135,4 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
         }
         return tempList;
     }
-
 }
