@@ -19,6 +19,11 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
         return _dataBaseList.AsReadOnly();
     }
 
+    protected ReadOnlySet<T> GetHashSet()
+    {
+        return _dataBaseHS.AsReadOnly();
+    }
+
     protected void SetList(List<T> list)
     {
         _dataBaseList = new List<T>(list);

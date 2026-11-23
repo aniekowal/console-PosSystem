@@ -9,19 +9,32 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
 {
     private string _path;
 
+    private string backupPath() => Path.Combine(_path,"backup");
+    private string backupJsonPath(string time, int num) => Path.Combine(backupPath(), $"backup-{time}-{num.ToString("D4")}.json");
+
+
     public DataBaseJson(string path): base(new List<T>()){
         _path = path;
     }
     
     public async Task<(IOStatus SaveStatus,IOStatus ClearStatus)> TrySaveAsync()
     {
-        string time = $"{DateTime.Now:yyyy-MM-dd-HH-mm-ss}";
+        
+        string date = $"{DateTime.Now:yyyy-MM-dd}";
+        int nameCounter = 0;
+        while (File.Exists(backupJsonPath(date,nameCounter)))
+        {
+            nameCounter++;
+        }
+
         IOStatus clearCode = IOStatus.NotInit;
         List<T> DatabaseList = new List<T>(GetList());
+        HashSet<T> DataBaseHashSet = new HashSet<T>(GetHashSet());
+        
         IOStatus JsonDataBaseCode = await JsonMethods.SerializationAsync(Path.Combine(_path,"savetemp.json"), DatabaseList);
         if(JsonDataBaseCode != IOStatus.Success)
         {
-            clearCode = await ClearSaveChanges(time);
+            clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
             return (JsonDataBaseCode,clearCode);
         }
 
@@ -32,131 +45,45 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
         
         if(JsonTempCode != IOStatus.Success)
         {
-            clearCode = await ClearSaveChanges(time);
+            clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
             return (JsonTempCode,clearCode);
         }
 
         if (!(TempList.Count() == DatabaseList.Count()))
         {
-            clearCode = await ClearSaveChanges(time);
+            clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
             return (IOStatus.InvalidSave,clearCode);
         }
         
         foreach(var item in TempList)
         {
-            if(!DatabaseList.Any(u => u.Equals(item)))
+            if(!(DataBaseHashSet.Contains(item)))
             {
-                clearCode = await ClearSaveChanges(time);
+                clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
                 return (IOStatus.InvalidSave,clearCode);
 
             }
         }
+       
 
-        
-        string backupName = $"backup_{time}.json";
-        string backupHashName = $"backup_{time}.hash";
-
-        IOStatus CopyBackupStatus = await CopySave(Path.Combine(_path, "save.json"), Path.Combine(_path, Path.Combine( "backups" , backupName)), Path.Combine(_path, Path.Combine( "backups" , backupHashName)));
-        if (CopyBackupStatus != IOStatus.Success)
+        IOStatus FileMoveStatus;
+        if(File.Exists(Path.Combine(_path, "save.json")))
         {
-            clearCode = await ClearSaveChanges(time); 
-            return (CopyBackupStatus,clearCode);
+            FileMoveStatus = IOMethods.TryReplace(Path.Combine(_path,"savetemp.json"),Path.Combine(_path,"save.json"),backupJsonPath(date,nameCounter));
+        }
+        else
+        {
+            FileMoveStatus = IOMethods.TryMove(Path.Combine(_path,"savetemp.json"),Path.Combine(_path,"save.json"),true);
         }
 
-        IOStatus DeleteSaveStatus = IOMethods.TryDelete(Path.Combine(_path,"save.json"));
-        IOStatus DeleteHashStatus = IOMethods.TryDelete(Path.Combine(_path,"save.hash"));
-
-        if(DeleteSaveStatus != IOStatus.Success) 
+        if(FileMoveStatus != IOStatus.Success)
         {
-            clearCode = await ClearSaveChanges(time); 
-            return (DeleteSaveStatus, clearCode);
+            clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
+            return(FileMoveStatus, clearCode);
         }
-        if(DeleteHashStatus != IOStatus.Success) 
-        {
-            clearCode = await ClearSaveChanges(time, RestoreSaves: true); 
-            return (DeleteHashStatus, clearCode);
-        }
+        return(IOStatus.Success,IOStatus.Success);
 
-
-        IOStatus CopyNowSaveStatus = await CopySave(Path.Combine(_path,"savetemp.json"),Path.Combine(_path, "save.json"),Path.Combine(_path, "save.hash"));
-        if (CopyNowSaveStatus != IOStatus.Success)
-        {
-            clearCode = await ClearSaveChanges(time, RestoreSaves: true);
-            return (CopyNowSaveStatus,clearCode);
-        }
-
-        clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
-        
-        return (IOStatus.Success,clearCode);
     }
-
-    public async Task<IOStatus> ClearSaveChanges(string time, bool RestoreSaves = false)
-    {
-        IOStatus RestoreCopyStatus = IOStatus.NotInit; 
-        try
-        {
-            if (RestoreSaves)
-            {
-                File.Delete(Path.Combine(_path, "save.json"));
-                File.Delete(Path.Combine(_path, "save.hash"));
-                RestoreCopyStatus = await CopySave(Path.Combine(_path,Path.Combine( "backups" , $"backup_{time}.json")),Path.Combine(_path, "save.json"), Path.Combine(_path, "save.hash"));
-
-            }
-            else RestoreCopyStatus = IOStatus.Success;
-            if (RestoreCopyStatus == IOStatus.Success){
-                File.Delete(Path.Combine(_path, "savetemp.json"));
-                File.Delete(Path.Combine(_path, Path.Combine( "backups" , $"backup_{time}.json")));
-                File.Delete(Path.Combine(_path, Path.Combine( "backups" , $"backup_{time}.hash")));
-            }
-
-
-
-        }
-        catch(UnauthorizedAccessException) {return IOStatus.AccessDenied; }
-        catch(DirectoryNotFoundException){ return IOStatus.DirectoryNotFound; }
-        catch(IOException) {return IOStatus.IoError; }
-
-        if(RestoreCopyStatus != IOStatus.Success) return RestoreCopyStatus;
-        return IOStatus.Success;
-    }    
-
-    public async Task<IOStatus> CopySave(string pathFrom, string pathTo, string? pathHash = null)
-    {
-        IOStatus CopyStatus = await IOMethods.TryCopyFile(pathFrom, pathTo);
-        if (CopyStatus != IOStatus.Success || !File.Exists(pathTo))
-        {
-            if(CopyStatus == IOStatus.Success) return IOStatus.FileNotFound;
-            return CopyStatus;
-        }
-
-        byte[]? HashFrom;
-        byte[]? HashTo;
-        IOStatus HashFromStatus;
-        IOStatus HashToStatus;
-
-        (HashFrom, HashFromStatus) = await IOMethods.TryCalculateSHA256(pathTo);
-        (HashTo, HashToStatus) = await IOMethods.TryCalculateSHA256(pathFrom);
-
-        if(HashFromStatus!=IOStatus.Success) return HashFromStatus;
-        if(HashToStatus!=IOStatus.Success) return HashToStatus;
-        if(HashFrom == null || HashTo == null || !IOMethods.HashCalculate(HashFrom, HashTo))
-        {
-            return IOStatus.InvalidSave;
-        }
-
-        if (pathHash != null)
-        {
-            IOStatus HashSaveStatus = await IOMethods.TrySaveHash(pathHash, HashTo);
-            if( HashSaveStatus != IOStatus.Success)
-            {
-                return HashSaveStatus;
-            }
-            if(!File.Exists(pathHash)) return IOStatus.InvalidHash;
-        }
-
-        return IOStatus.Success;
-    }
-
 
 
     public async Task<bool> TryLoadAsync()
@@ -172,7 +99,7 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
     public List<string> ListBackups()
     {
         var tempList = new List<string>();
-        foreach (string filePath in Directory.GetFiles(Path.Combine(_path, "backups")))
+        foreach (string filePath in Directory.GetFiles(Path.Combine(_path, "backup")))
         {
             tempList.Add(Path.GetFileName(filePath));
         }
@@ -180,43 +107,3 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
     }
 
 }
-
-
-
-
-// ===== USTALENIA (TrySaveAsync) =====
-//
-// Decyzje:
-//  - TrySaveAsync NIE obsluguje pierwszego zapisu. Inicjalizacja bazy musi utworzyc
-//    OBA pliki: save.json i save.hash (inaczej File.Move na save.hash rzuci wyjatek).
-//    Brak pliku -> metoda zwraca FileNotFound (nie odroznia "bazy jeszcze nie ma" od "plik zniknal").
-//  - File.Move (save.* -> saveold.* oraz RestoreSaves) jest TYMCZASOWY.
-//    Do zmiany na kopiowanie (2026-11-16) + wspolna metoda do kopiowania.
-//
-// Do przemyslenia przy zmianie Move -> Copy:
-//  - kopiowanie temp -> save.json: cel juz istnieje; File.Copy bez nadpisywania rzuci wyjatek,
-//    a kopiowanie z nadpisaniem nie jest atomowe (moze zostac polowiczny save.json)
-//  - pozostale saveold.* po przerwanym zapisie blokuja kolejne zapisy
-//  - czy saveold jest potrzebny, skoro w backups/ jest juz kopia save.json sprawdzona hashem?
-//  - TryCopyFile juz istnieje: sprawdzic, czym roznia sie 3 przypadki (nadpisywanie? hash?)
-//  - nowa metoda i sprzatanie musza radzic sobie z brakiem katalogu
-//
-// Otwarte bledy:
-//  - ClearSaveChanges: File.Delete rzuca DirectoryNotFoundException, gdy brak katalogu
-//    (np. brak backups/ -> TryCopyFile zwraca DirectoryNotFound, a potem sprzatanie rzuca wyjatek)
-//  - File.Delete saveold.* na koncu bez obslugi bledow (udany zapis moze wygladac na nieudany)
-//  - savetemp.json zostaje po udanym zapisie
-//  - nazwa backupu z dokladnoscia do sekundy -> kolizja przy 2 zapisach w tej samej sekundzie
-//  - porownanie list (Count + Any(Equals)) nie wykrywa duplikatow
-//
-// Projekt:
-//  - te same wywolania ClearSaveChanges/RestoreSaves skopiowane w kazdej galezi
-//  - async bez await w TryCopyFile i TrySaveHash (CS1998, synchroniczny Write)
-//  - ClearSaveChanges i RestoreSaves sa public (wewnetrzne kroki zapisu)
-//  - (byte[]?, IOStatus) wymusza nadmiarowe sprawdzanie null
-//
-// Styl:
-//  - zmienne lokalne i parametry w PascalCase (konwencja: camelCase)
-//  - zagniezdzone Path.Combine + powtarzane te same sciezki
-//  - HashCalculate porownuje, a nie liczy -> mylaca nazwa
-//  - stary komentarz "Tuataj wstawic try/catch" w IOMethods.cs
