@@ -10,8 +10,8 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
     private string _path;
 
     private string backupPath() => Path.Combine(_path,"backup");
-    private string backupJsonPath(string time, int num) => Path.Combine(backupPath(), $"backup-{time}-{num.ToString("D4")}.json");
-
+    private string backupJsonPath(string time, int num) => Path.Combine(backupPath(), backupName(time,num.ToString("D4")));
+    private string backupName(string time, string num) => $"backup-{time}-{num}.json";
 
     protected DataBaseJson(string path): base(new List<T>()){
         _path = path;
@@ -126,13 +126,17 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
         }
     }
 
-    public List<string> ListBackups()
+        public (List<string>,IOStatus) ListBackups()
     {
         var tempList = new List<string>();
-        foreach (string filePath in Directory.GetFiles(backupPath()))
-        {
-            if(filePath.Contains("json"))tempList.Add(Path.GetFileName(filePath));
+        try{
+            return (Directory.GetFiles(backupPath(),backupName("*","*"))
+                    .Select(u => Path.GetFileName(u))
+                    .OrderDescending()
+                    .ToList(),IOStatus.Success);
         }
-        return tempList;
+        catch(DirectoryNotFoundException)   {return (tempList,IOStatus.DirectoryNotFound);}
+        catch(UnauthorizedAccessException)  {return (tempList,IOStatus.AccessDenied);}
+        catch(IOException)                  {return (tempList,IOStatus.IoError);}
     }
 }
