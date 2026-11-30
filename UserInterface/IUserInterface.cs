@@ -5,5 +5,8 @@ interface IUserInterface
 {
     void ClearConsole();
 
-    void PrintLoadStatus(IOStatus ProductDBStatus);
+    void PrintInitStatus(IOStatus ProductDBStatus);
+    void PrintInitSuccess();
+
+
 }
