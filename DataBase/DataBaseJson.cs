@@ -126,7 +126,7 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
         }
     }
 
-        public (List<string>,IOStatus) ListBackups()
+    public (List<string>,IOStatus) ListBackups()
     {
         var tempList = new List<string>();
         try{

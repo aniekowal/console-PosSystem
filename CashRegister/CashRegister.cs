@@ -37,7 +37,45 @@ class CashRegister
 
     private async Task<bool> TryRecoverInitAsync<T>(DataBaseJson<T> dataBase) where T: IDataBaseItem<T>
     {
-        throw new NotImplementedException();
+        while(true){
+            RecoveryInitOption selectedOption = _userInterface.AskRecoveryOption();
+            if (selectedOption == RecoveryInitOption.None)
+            {
+                _userInterface.PrintRecoveryStatus(selectedOption);
+            }
+            else if(selectedOption == RecoveryInitOption.Reload)
+            {
+                IOStatus dbStatus = await dataBase.TryLoadAsync();
+                _userInterface.PrintRecoveryStatus(selectedOption, "MAIN SAVE", dbStatus);
+                if(dbStatus == IOStatus.Success) return true;
+                
+            }
+            else if(selectedOption == RecoveryInitOption.LoadBackup)
+            {
+                List<string> backupNames;
+                IOStatus backupStatus;
+                
+                (backupNames,backupStatus) = dataBase.ListBackups();
+                int Length = backupNames.Count();
+                _userInterface.PrintRecoveryBackupListStatus(backupStatus, Length);
+
+                if(Length!= 0 && backupStatus == IOStatus.Success)
+                {
+                    string backupName = _userInterface.AskRecoveryBackupOption(backupNames);
+                    backupStatus = await dataBase.TryLoadBackupAsync(backupName);
+                    _userInterface.PrintRecoveryStatus(selectedOption, backupName, backupStatus);
+                    if(backupStatus == IOStatus.Success) return true;
+
+                }
+
+            }
+            else if(selectedOption == RecoveryInitOption.Cancel)
+            {
+                _userInterface.PrintRecoveryStatus(selectedOption);
+                return false;
+            }
+
+        }
     }
 
 
