@@ -13,7 +13,7 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
     private string backupJsonPath(string time, int num) => Path.Combine(backupPath(), $"backup-{time}-{num.ToString("D4")}.json");
 
 
-    public DataBaseJson(string path): base(new List<T>()){
+    protected DataBaseJson(string path): base(new List<T>()){
         _path = path;
     }
     
