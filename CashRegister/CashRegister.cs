@@ -46,7 +46,7 @@ class CashRegister
             else if(selectedOption == RecoveryInitOption.Reload)
             {
                 IOStatus dbStatus = await dataBase.TryLoadAsync();
-                _userInterface.PrintRecoveryStatus(selectedOption, "MAIN SAVE", dbStatus);
+                _userInterface.PrintRecoveryStatus(selectedOption, dbStatus);
                 if(dbStatus == IOStatus.Success) return true;
                 
             }
@@ -56,16 +56,26 @@ class CashRegister
                 IOStatus backupStatus;
                 
                 (backupNames,backupStatus) = dataBase.ListBackups();
-                int Length = backupNames.Count();
-                _userInterface.PrintRecoveryBackupListStatus(backupStatus, Length);
+                int backupTabLength = backupNames.Count();
+                _userInterface.PrintRecoveryBackupListStatus(backupStatus, backupTabLength);
 
-                if(Length!= 0 && backupStatus == IOStatus.Success)
+                if(backupTabLength!= 0 && backupStatus == IOStatus.Success)
                 {
                     string backupName = _userInterface.AskRecoveryBackupOption(backupNames);
-                    backupStatus = await dataBase.TryLoadBackupAsync(backupName);
-                    _userInterface.PrintRecoveryStatus(selectedOption, backupName, backupStatus);
-                    if(backupStatus == IOStatus.Success) return true;
-
+                    if(string.IsNullOrEmpty(backupName))
+                    {
+                        _userInterface.PrintRecoveryStatus(RecoveryInitOption.None);
+                    }
+                    else
+                    {
+                        backupStatus = await dataBase.TryLoadBackupAsync(backupName);
+                        _userInterface.PrintRecoveryStatus(selectedOption, backupStatus, backupName);
+                        if(backupStatus == IOStatus.Success) return true;
+                    }
+                }
+                else
+                {
+                    _userInterface.PrintRecoveryStatus(RecoveryInitOption.None);
                 }
 
             }
