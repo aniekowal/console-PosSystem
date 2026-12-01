@@ -1,4 +1,4 @@
-namespace posConsole.CashRegister;
+namespace posConsole.CashRegisterNS;
 using posConsole.DataBases;
 using posConsole.Types;
 using posConsole.UserInterface;
