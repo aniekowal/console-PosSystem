@@ -5,11 +5,11 @@ sealed class ProductDataBase: DataBaseJson<Product>
 {
     internal ProductDataBase(string path) : base(path) {}
 
-    public override bool TryAdd(Product item)
+    public override AddStatus TryAdd(Product item)
     {
         if(GetList().Any(u => u.Ean == item.Ean))
         {
-            return false;
+            return AddStatus.ExistingKey ;
         }
         else return base.TryAdd(item);
     }
