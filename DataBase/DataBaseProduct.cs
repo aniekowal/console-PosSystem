@@ -1,10 +1,16 @@
 namespace posConsole.DataBases;
 using posConsole.Types;
-using posConsole.DataBases;
 
 sealed class ProductDataBase: DataBaseJson<Product>
 {
     internal ProductDataBase(string path) : base(path) {}
 
-
+    public override AddStatus TryAdd(Product item)
+    {
+        if(GetList().Any(u => u.Ean == item.Ean))
+        {
+            return AddStatus.ExistingKey ;
+        }
+        else return base.TryAdd(item);
+    }
 }
