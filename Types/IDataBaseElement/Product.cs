@@ -13,6 +13,14 @@ sealed class Product: IDataBaseItem<Product>
         Ean = ean;
     }
 
+    public static ProductStatus ValidateData(string name, decimal price, long ean)
+    {
+        if(ean>Math.Pow(10,14)) return ProductStatus.InvalidEan;
+        if(name.IsWhiteSpace()) return ProductStatus.InvalidName;
+        if(price<=0) return ProductStatus.InvalidPrice;
+        return ProductStatus.Success;
+    }
+
     public bool Equals(Product? other)
     {
         return other != null &&
