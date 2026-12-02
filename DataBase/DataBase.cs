@@ -30,13 +30,15 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
         _dataBaseHS = new HashSet<T>(list);
     }
 
-    public void Add(T item)
+    public virtual bool TryAdd(T item)
     {
         if(!this.IsAny(item))
         {
             _dataBaseHS.Add(item);
             _dataBaseList.Add(item);
+            return true;
         }
+        else return false;
     }
 
     public void Delete(T item)
