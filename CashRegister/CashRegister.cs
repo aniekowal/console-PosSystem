@@ -3,7 +3,7 @@ using posConsole.DataBases;
 using posConsole.Types;
 using posConsole.UserInterface;
 
-class CashRegister
+sealed class CashRegister
 {
     private ProductDataBase _productDB;
     private IUserInterface _userInterface;
@@ -88,9 +88,13 @@ class CashRegister
         }
     }
 
+    public (ProductStatus,AddStatus) TryAdd(string name, decimal price, long ean)
+    {
+        ProductStatus productStatus = Product.ValidateData(name,price,ean);
+        if(productStatus != ProductStatus.Success) return (productStatus,AddStatus.NotStarted);
 
-    
+        AddStatus addStatus = _productDB.TryAdd(new Product(name,price,ean));
+        return (productStatus,addStatus);
 
-
-
+    }
 }
