@@ -2,25 +2,30 @@ namespace posConsole.Types;
 
 sealed class Product: IDataBaseItem<Product>
 {
-    private string _name;
-    private decimal _price;
-    private long _ean;
+    public string Name {get;}
+    public decimal Price {get; }
+    public long Ean {get; }
 
     public Product(string name, decimal price, long ean)
     {
-        _name = name;
-        _price = price;
-        _ean = ean;
-        
+        Name = name;
+        Price = price;
+        Ean = ean;
     }
 
     public bool Equals(Product? other)
     {
-        throw new NotImplementedException();
+        return other != null &&
+                string.Equals(Name, other.Name) &&
+                Ean == other.Ean &&
+                Price == other.Price;
     }
 
-    public override int GetHashCode()
+    public override bool Equals(object? obj)
     {
-        return _ean.GetHashCode();
+        if(obj is Product product) return Equals(product);
+        else return false;
     }
+
+    public override int GetHashCode() => HashCode.Combine(Name ,Price , Ean);    
 }
