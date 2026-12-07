@@ -13,4 +13,9 @@ sealed class ProductDataBase: DataBaseJson<Product>
         }
         else return base.TryAdd(item);
     }
+
+    public override DeleteStatus TryDelete(Product item)
+    {
+        return base.TryDelete(item);
+    }
 }
