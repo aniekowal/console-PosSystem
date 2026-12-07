@@ -97,4 +97,9 @@ sealed class CashRegister
         return (productStatus,addStatus);
 
     }
+
+    public DeleteStatus TryDelete(Product item)
+    {
+        return _productDB.TryDelete(item);
+    }
 }

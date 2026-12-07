@@ -41,10 +41,15 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
         else return AddStatus.ExistingElement;
     }
 
-    public void Delete(T item)
+    public virtual DeleteStatus TryDelete(T item)
     {
-        _dataBaseHS.Remove(item);
-        _dataBaseList.Remove(item);
+        if(IsAny(item))
+        {
+            _dataBaseHS.Remove(item);
+            _dataBaseList.Remove(item);
+            return DeleteStatus.Success;
+        }
+        else return DeleteStatus.NotFound;
     }
 
     public bool IsAny(T item)
@@ -52,7 +57,7 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
         return _dataBaseHS.Contains(item);
     }
 
-    public List<T>  Where(Func<T,bool> comparator)
+    public List<T> Where(Func<T,bool> comparator)
     {
         var ValueList = new List<T>();
         foreach(var item in _dataBaseList)
