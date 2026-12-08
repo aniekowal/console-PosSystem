@@ -98,8 +98,9 @@ sealed class CashRegister
 
     }
 
-    public DeleteStatus TryDelete(Product item)
-    {
-        return _productDB.TryDelete(item);
-    }
+    public DeleteStatus TryDelete(Product item) => _productDB.TryDelete(item);
+    
+
+    public Product? SearchByEan(long ean) => _productDB.Where(Product.MatchesEan(ean)).First();
+    public List<Product> SearchByName(string name) => _productDB.Where(Product.MatchesName(name));
 }
