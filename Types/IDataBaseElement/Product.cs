@@ -36,4 +36,14 @@ sealed class Product: IDataBaseItem<Product>
     }
 
     public override int GetHashCode() => HashCode.Combine(Name ,Price , Ean);    
+
+    static public Func<Product, bool> MatchesEan(long EAN)
+    {
+        return product => product.Ean == EAN;
+    }
+
+    static public Func<Product, bool> MatchesName(string name)
+    {
+        return product => product.Name.Contains(name, StringComparison.OrdinalIgnoreCase);
+    }
 }
