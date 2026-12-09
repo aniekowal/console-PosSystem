@@ -3,9 +3,9 @@ using posConsole.DataBases;
 using posConsole.Types;
 class ProductService
 {
-    ProductDataBase _productDB;
+    private readonly ProductDataBase _productDB;
 
-    ProductService(ProductDataBase productDB)
+    public ProductService(ProductDataBase productDB)
     {
         _productDB = productDB;
     }
