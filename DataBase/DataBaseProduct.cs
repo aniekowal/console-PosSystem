@@ -7,7 +7,7 @@ sealed class ProductDataBase: DataBaseJson<Product>
 
     public override AddStatus TryAdd(Product item)
     {
-        if(GetList().Any(u => u.Ean == item.Ean))
+        if(GetList().Any(u => string.Equals(u.Ean,item.Ean)))
         {
             return AddStatus.ExistingKey ;
         }
