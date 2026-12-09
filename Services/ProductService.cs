@@ -10,7 +10,7 @@ class ProductService
         _productDB = productDB;
     }
 
-    public (ProductStatus,AddStatus) TryAdd(string name, decimal price, long ean)
+    public (ProductStatus,AddStatus) TryAdd(string name, decimal price, string ean)
     {
         ProductStatus productStatus = Product.ValidateData(name,price,ean);
         if(productStatus != ProductStatus.Success) return (productStatus,AddStatus.NotStarted);
@@ -23,6 +23,6 @@ class ProductService
     public DeleteStatus TryDelete(Product item) => _productDB.TryDelete(item);
     
 
-    public Product? SearchByEan(long ean) => _productDB.Where(Product.MatchesEan(ean)).FirstOrDefault();
+    public Product? SearchByEan(string ean) => _productDB.Where(Product.MatchesEan(ean)).FirstOrDefault();
     public List<Product> SearchByName(string name) => _productDB.Where(Product.MatchesName(name));
 }
