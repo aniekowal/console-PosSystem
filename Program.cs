@@ -1,5 +1,5 @@
 ﻿namespace posConsole;
-using posConsole.CashRegisterNS;
+using posConsole.Services;
 using posConsole.UserInterface;
 
 class Program
