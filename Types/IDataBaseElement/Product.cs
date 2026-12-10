@@ -30,7 +30,7 @@ sealed class Product: IDataBaseItem<Product>
                 if(i%2==1) sum+=int.Parse(ean[i].ToString());
                 else sum+=3*int.Parse(ean[i].ToString());
             }
-            if ((10 - sum % 10)%10 == (ean[7]-'0')) return ProductStatus.InvalidEanControlSum;
+            if ((10 - sum % 10)%10 != (ean[7]-'0')) return ProductStatus.InvalidEanControlSum;
 
         }
         else if (ean.Length == 13)
@@ -41,7 +41,7 @@ sealed class Product: IDataBaseItem<Product>
                 if(i%2==0) sum+=int.Parse(ean[i].ToString());
                 else sum+=3*int.Parse(ean[i].ToString());
             }
-            if ((10 - sum % 10)%10 != (ean[13]-'0')) return ProductStatus.InvalidEanControlSum;
+            if ((10 - sum % 10)%10 != (ean[12]-'0')) return ProductStatus.InvalidEanControlSum;
         }
         else
         {
