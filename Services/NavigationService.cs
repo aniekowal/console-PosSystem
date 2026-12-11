@@ -4,13 +4,15 @@ using posConsole.Types;
 class NavigationService
 {
     private readonly IUserInterface _userInterface;
-    private readonly SaleService _saleOperationService;
+    private readonly SaleService _saleService;
+    private readonly ProductManagementService _productManagementService;
     private ServiceSelector _serviceSelector;
 
-    public NavigationService(IUserInterface userInterface, SaleService saleOperationService)
+    public NavigationService(SaleService saleService, ProductManagementService productManagementService, IUserInterface userInterface )
     {
         _userInterface = userInterface;
-        _saleOperationService = saleOperationService;
+        _saleService = saleService;
+        _productManagementService = productManagementService;
         _serviceSelector = ServiceSelector.NotSelected;
     }
 
@@ -27,11 +29,13 @@ class NavigationService
                     _serviceSelector = Menu();
                     break;
                 case ServiceSelector.SaleOperation:
-                    bool continueServise = _saleOperationService.Run();
+                    bool continueServise = _saleService.Run();
                     if(!continueServise) _serviceSelector = ServiceSelector.MainMenu;
                     break;
                 case ServiceSelector.ChangeProductDB:
-                    throw new NotImplementedException();
+                    await _productManagementService.RunAsync();
+                    _serviceSelector = ServiceSelector.MainMenu;
+                    break;
                 case ServiceSelector.ShutdownSystem:
                     return;
                 default:

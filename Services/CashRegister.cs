@@ -8,15 +8,17 @@ sealed class CashRegister
     private readonly ProductService _productService;
     private readonly InitializationService _initializationService;
     private readonly NavigationService _navigationService;
-    private readonly SaleService _saleOperationService;
+    private readonly SaleService _saleService;
+    private readonly ProductManagementService _productManagementService;
     public CashRegister(string productDBPath, IUserInterface userInterface)
     {
         var productDB = new ProductDataBase(productDBPath);
         _userInterface = userInterface;
         _productService = new ProductService(productDB);
         _initializationService = new InitializationService(productDB, userInterface);
-        _saleOperationService = new SaleService(_productService, userInterface);
-        _navigationService = new NavigationService(userInterface, _saleOperationService);
+        _saleService = new SaleService(_productService, userInterface);
+        _productManagementService = new ProductManagementService(_productService, userInterface);
+        _navigationService = new NavigationService(_saleService, _productManagementService, userInterface);
     }
 
     public Task<bool> TryInitializeAsync() => _initializationService.TryInitializeAsync();

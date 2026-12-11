@@ -1,6 +1,5 @@
 namespace posConsole.Services;
 
-using System.Runtime.InteropServices;
 using posConsole.UserInterface;
 
 class SaleService
