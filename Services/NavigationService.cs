@@ -4,11 +4,13 @@ using posConsole.Types;
 class NavigationService
 {
     private readonly IUserInterface _userInterface;
+    private readonly SaleService _saleOperationService;
     private ServiceSelector _serviceSelector;
 
-    public NavigationService(IUserInterface userInterface)
+    public NavigationService(IUserInterface userInterface, SaleService saleOperationService)
     {
         _userInterface = userInterface;
+        _saleOperationService = saleOperationService;
         _serviceSelector = ServiceSelector.NotSelected;
     }
 
@@ -25,7 +27,9 @@ class NavigationService
                     _serviceSelector = Menu();
                     break;
                 case ServiceSelector.SaleOperation:
-                    throw new NotImplementedException();
+                    bool continueServise = _saleOperationService.Run();
+                    if(!continueServise) _serviceSelector = ServiceSelector.MainMenu;
+                    break;
                 case ServiceSelector.ChangeProductDB:
                     throw new NotImplementedException();
                 case ServiceSelector.ShutdownSystem:

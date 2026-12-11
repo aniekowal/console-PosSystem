@@ -77,4 +77,9 @@ class BasicConsoleUI : IUserInterface
     {
         throw new NotImplementedException();
     }
+
+    public void PrintNotImplemented(string info)
+    {
+        throw new NotImplementedException();
+    }
 }

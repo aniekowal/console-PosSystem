@@ -4,6 +4,7 @@ using posConsole.Types;
 interface IUserInterface
 {
     void RefreshPage();
+    void PrintNotImplemented(string info);
 
     void PrintInitStatus(IOStatus ProductDBStatus);
     void PrintInitSuccess();
