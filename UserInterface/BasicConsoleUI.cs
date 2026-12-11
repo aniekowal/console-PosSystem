@@ -67,4 +67,14 @@ class BasicConsoleUI : IUserInterface
         else if(option == RecoveryInitOption.Cancel)        Console.WriteLine($"Zakonczono prube przywracania");
         else                                                Console.WriteLine("Nie wybrano poprawnej opcji");
     }
+
+    public void SetupMenu()
+    {
+        throw new NotImplementedException();
+    }
+
+    public ServiceSelector AskMenuOpton()
+    {
+        throw new NotImplementedException();
+    }
 }
