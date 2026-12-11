@@ -70,16 +70,38 @@ class BasicConsoleUI : IUserInterface
 
     public void SetupMenu()
     {
-        throw new NotImplementedException();
+        Console.Clear();
     }
 
     public ServiceSelector AskMenuOpton()
     {
-        throw new NotImplementedException();
+        Console.WriteLine("Witaj w console-PosSystem");
+        Console.WriteLine("Wybierz opcje");
+        Console.WriteLine("1. Otwórz nowy rachunek");
+        Console.WriteLine("2. Edytuj baze produktów");
+        Console.WriteLine("3. Wyłacz system");
+        string? option;
+        int numOption;
+        option = Console.ReadLine();
+        if(option == null || !int.TryParse(option, out numOption)) return ServiceSelector.MainMenu;
+        switch (numOption)
+        {
+            case 1:
+                return ServiceSelector.SaleOperation;
+            case 2:
+                return ServiceSelector.ChangeProductDB;
+            case 3:
+                return ServiceSelector.ShutdownSystem;
+            default:
+                return ServiceSelector.MainMenu;
+        }
     }
 
     public void PrintNotImplemented(string info)
     {
-        throw new NotImplementedException();
+        Console.Clear();
+        Console.WriteLine($"Opcja {info} nie jest dostepna");
+        Console.WriteLine("Nacisnij przycisk aby kontynuowac ---");
+        Console.ReadKey();
     }
 }

@@ -22,4 +22,5 @@ sealed class CashRegister
     }
 
     public Task<bool> TryInitializeAsync() => _initializationService.TryInitializeAsync();
+    public Task RunAsync()  => _navigationService.RunAsync();
 }

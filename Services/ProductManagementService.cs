@@ -16,7 +16,7 @@ class ProductManagementService
 
     public async Task RunAsync()
     {
-        _userInterface.PrintNotImplemented("SALEOPERATIONS");
+        _userInterface.PrintNotImplemented("PRODUCTMANAGEMENT");
         return;
     }
 }
