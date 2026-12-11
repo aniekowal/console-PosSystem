@@ -67,4 +67,41 @@ class BasicConsoleUI : IUserInterface
         else if(option == RecoveryInitOption.Cancel)        Console.WriteLine($"Zakonczono prube przywracania");
         else                                                Console.WriteLine("Nie wybrano poprawnej opcji");
     }
+
+    public void SetupMenu()
+    {
+        Console.Clear();
+    }
+
+    public ServiceSelector AskMenuOpton()
+    {
+        Console.WriteLine("Witaj w console-PosSystem");
+        Console.WriteLine("Wybierz opcje");
+        Console.WriteLine("1. Otwórz nowy rachunek");
+        Console.WriteLine("2. Edytuj baze produktów");
+        Console.WriteLine("3. Wyłacz system");
+        string? option;
+        int numOption;
+        option = Console.ReadLine();
+        if(option == null || !int.TryParse(option, out numOption)) return ServiceSelector.MainMenu;
+        switch (numOption)
+        {
+            case 1:
+                return ServiceSelector.SaleOperation;
+            case 2:
+                return ServiceSelector.ChangeProductDB;
+            case 3:
+                return ServiceSelector.ShutdownSystem;
+            default:
+                return ServiceSelector.MainMenu;
+        }
+    }
+
+    public void PrintNotImplemented(string info)
+    {
+        Console.Clear();
+        Console.WriteLine($"Opcja {info} nie jest dostepna");
+        Console.WriteLine("Nacisnij przycisk aby kontynuowac ---");
+        Console.ReadKey();
+    }
 }
