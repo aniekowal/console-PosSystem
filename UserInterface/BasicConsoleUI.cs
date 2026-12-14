@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using posConsole.Types;
 
 namespace posConsole.UserInterface;
@@ -103,5 +104,60 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine($"Opcja {info} nie jest dostepna");
         Console.WriteLine("Nacisnij przycisk aby kontynuowac ---");
         Console.ReadKey();
+    }
+
+    void IUserInterface.SetupPMMenu()
+    {
+        Console.Clear();
+        Console.WriteLine("Menu modyfikacji Product DataBase");
+    }
+
+    PMOption IUserInterface.AskPMOption()
+    {
+        Console.Write("> ");
+        string? option = Console.ReadLine();
+        switch (option)
+        {
+            case "save":
+                return PMOption.Save;
+            case "exit":
+                return PMOption.Exit;
+            case "help":
+                return PMOption.Help;
+            default:
+                Console.WriteLine("Zla komenda");
+                Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
+                return PMOption.NotInit;
+        }
+    }
+
+    void IUserInterface.PrintPMSaveStatus(IOStatus saveStatus, IOStatus clearStatus)
+    {
+        Console.WriteLine($"Status zapisu --- {saveStatus}");
+        if(saveStatus == IOStatus.Success) Console.WriteLine("Zapisz przeszedl pomyslnie");
+        else
+        {
+            Console.WriteLine($"Staus odzysku --- {clearStatus}");
+            Console.WriteLine("Zapis nie powiodl sie");
+        }
+    }
+
+    void IUserInterface.PrintPMError(PMError error)
+    {
+        switch (error)
+        {
+            case PMError.ExitWithoutSave:
+                Console.WriteLine($"Nie można wyjsc bez zapisu");
+                break;
+            case PMError.SaveWithoutChanges:
+                Console.WriteLine("Nie rozpoczeto zapisu, nie ma zmiany");
+                break;
+        }
+    }
+
+    void IUserInterface.PrintPMHelp()
+    {
+        Console.WriteLine("save - zapisz plik");
+        Console.WriteLine("exit - wyjdz");
     }
 }

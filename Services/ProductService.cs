@@ -21,8 +21,11 @@ class ProductService
     }
 
     public DeleteStatus TryDelete(Product item) => _productDB.TryDelete(item);
-    
+
 
     public Product? SearchByEan(string ean) => _productDB.Where(Product.MatchesEan(ean)).FirstOrDefault();
     public List<Product> SearchByName(string name) => _productDB.Where(Product.MatchesName(name));
+
+    public Task<(IOStatus, IOStatus)> TrySaveAsync() => _productDB.TrySaveAsync();
+
 }
