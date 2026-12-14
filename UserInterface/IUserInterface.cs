@@ -18,6 +18,13 @@ interface IUserInterface
     ServiceSelector AskMenuOpton();
 
 
+    void SetupPMMenu();
+    PMOption AskPMOption();
+    void PrintPMSaveStatus(IOStatus saveStatus, IOStatus clearStatus);
+    void PrintPMError(PMError error);
+    void PrintPMHelp();
+
+
 
 
 }
