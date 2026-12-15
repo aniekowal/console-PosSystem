@@ -10,12 +10,14 @@ class ProductService
         _productDB = productDB;
     }
 
-    public (ProductStatus,AddStatus) TryAdd(string name, decimal price, string ean)
+    public (ProductStatus,AddStatus) TryAdd(RawProduct rawProduct)
     {
-        ProductStatus productStatus = Product.ValidateData(name,price,ean);
+        decimal tempPrice;
+        if(!decimal.TryParse(rawProduct.Price, out tempPrice)) return (ProductStatus.InvalidPrice, AddStatus.NotStarted);
+        ProductStatus productStatus = Product.ValidateData(rawProduct.Name,tempPrice,rawProduct.Ean);
         if(productStatus != ProductStatus.Success) return (productStatus,AddStatus.NotStarted);
 
-        AddStatus addStatus = _productDB.TryAdd(new Product(name,price,ean));
+        AddStatus addStatus = _productDB.TryAdd(new Product(rawProduct.Name,tempPrice,rawProduct.Ean));
         return (productStatus,addStatus);
 
     }
