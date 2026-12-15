@@ -5,6 +5,7 @@ enum PMOption
     NotInit,
     Help,
     Save,
+    Add,
     Exit
 
 }

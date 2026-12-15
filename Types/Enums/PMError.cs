@@ -4,5 +4,7 @@ enum PMError
 {
     NotInit,
     SaveWithoutChanges,
-    ExitWithoutSave
+    ExitWithoutSave,
+    InvalidPriceFormat,
+
 }

@@ -23,6 +23,9 @@ interface IUserInterface
     void PrintPMSaveStatus(IOStatus saveStatus, IOStatus clearStatus);
     void PrintPMError(PMError error);
     void PrintPMHelp();
+    RawProduct AskPMAddData();
+
+    void PrintPMAddStatus(ProductStatus productStatus, AddStatus addStatus);
 
 
 

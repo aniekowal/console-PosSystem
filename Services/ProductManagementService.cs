@@ -1,5 +1,6 @@
 namespace posConsole.Services;
 
+using System.Security.Cryptography.X509Certificates;
 using posConsole.Types;
 using posConsole.UserInterface;
 
@@ -38,6 +39,7 @@ class ProductManagementService
                         _userInterface.PrintPMError(PMError.SaveWithoutChanges);
                         break;
                     }
+
                 case PMOption.Exit:
                     if(_isModified == false) return;
 
@@ -46,6 +48,16 @@ class ProductManagementService
                         _userInterface.PrintPMError(PMError.SaveWithoutChanges);
                         break;
                     }
+
+                case PMOption.Add:
+                    RawProduct rawProduct = _userInterface.AskPMAddData();
+                    ProductStatus productStatus;
+                    AddStatus addStatus;
+                    (productStatus, addStatus) = _productService.TryAdd(rawProduct);
+                    _userInterface.PrintPMAddStatus(productStatus, addStatus);
+                    if(addStatus == AddStatus.Success) _isModified = true;
+                    break;
+
                 case PMOption.Help:
                     _userInterface.PrintPMHelp();
                     break;

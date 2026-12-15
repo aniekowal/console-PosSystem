@@ -124,6 +124,8 @@ class BasicConsoleUI : IUserInterface
                 return PMOption.Exit;
             case "help":
                 return PMOption.Help;
+            case "add":
+                return PMOption.Add;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -159,5 +161,26 @@ class BasicConsoleUI : IUserInterface
     {
         Console.WriteLine("save - zapisz plik");
         Console.WriteLine("exit - wyjdz");
+        Console.WriteLine("add - dodaj produkt");
+    }
+
+    RawProduct IUserInterface.AskPMAddData()
+    {
+        Console.Write("Nazwa: ");
+        string? name = Console.ReadLine();
+        Console.Write("EAN: ");
+        string? ean = Console.ReadLine();
+        Console.Write("Cena: ");
+        string? price = Console.ReadLine();
+        if (name == null || ean == null || price == null) return new RawProduct("","","");
+        else return new RawProduct(ean,name,price);
+    }
+
+    public void PrintPMAddStatus(ProductStatus productStatus, AddStatus addStatus)
+    {
+        Console.WriteLine($"Weryfikacja produktu --- {productStatus}");
+        Console.WriteLine($"Dodanie produktu     --- {addStatus}");
+        if(addStatus == AddStatus.Success) Console.WriteLine("Produkt został dodany pomyslnie");
+        else Console.WriteLine("Produkt nie został dodany");
     }
 }
