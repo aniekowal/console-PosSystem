@@ -45,7 +45,7 @@ class ProductManagementService
 
                     else
                     {
-                        _userInterface.PrintPMError(PMError.SaveWithoutChanges);
+                        _userInterface.PrintPMError(PMError.ExitWithoutSave);
                         break;
                     }
 
@@ -61,7 +61,94 @@ class ProductManagementService
                 case PMOption.Help:
                     _userInterface.PrintPMHelp();
                     break;
+                case PMOption.Edit:
+                    if(EditProduct()) _isModified = true;
+                    break;
+
+
             }
+        }
+    }
+
+    private bool EditProduct()
+    {
+        PMEditSearchOption pmEditSearchOption = _userInterface.AskPMSearchOption();
+        Product? product;
+        RawProduct rawProduct;
+        if(pmEditSearchOption == PMEditSearchOption.SearchEan)
+        {
+            string? ean = _userInterface.AskEan();
+            if(string.IsNullOrWhiteSpace(ean))
+            {
+                _userInterface.PrintPMError(PMError.InvalidField);
+                return false;
+            }
+            product = _productService.SearchByEan(ean.Trim());
+            if(product == null)
+            {
+                _userInterface.PrintPMError(PMError.ProductNotFound);
+                return false;
+            }
+        }
+        else if(pmEditSearchOption == PMEditSearchOption.SearchName)
+        {
+            string? name = _userInterface.AskName();
+            if(string.IsNullOrWhiteSpace(name))
+            {
+                _userInterface.PrintPMError(PMError.InvalidField);
+                return false;
+            }
+            List<Product> tabProduct = _productService.SearchByName(name);
+            int tabLenght = tabProduct.Count();
+            if (tabLenght == 0)
+            {
+                _userInterface.PrintPMError(PMError.ProductNotFound);
+                return false;
+            }
+            else if(tabLenght == 1)
+            {
+                product = tabProduct.First();
+
+            }
+            else if(tabLenght > 10)
+            {
+                _userInterface.PrintPMError(PMError.ToMuchItemFound);
+                return false;
+            }
+            else
+            {
+                product = _userInterface.ChoseProduct(tabProduct);
+                if(product == null)
+                {
+                    _userInterface.PrintPMError(PMError.InvalidField);
+                    return false;
+                }
+
+            }
+        }
+        else
+        {
+            _userInterface.PrintPMError(PMError.InvalidField);
+            return false;
+        }
+
+        rawProduct = new RawProduct(product.Ean, product.Name, product.Price.ToString());
+
+        while (true)
+        {
+            PMEditOption pmEditOption= _userInterface.AskPMEditOption();
+            switch (pmEditOption)
+            {
+                case PMEditOption.Discard:
+                    return false;
+                case PMEditOption.NotInit:
+                    break;
+                case PMEditOption.Help:
+                    _userInterface.PrintPMEditHelp();
+                    break;
+
+            }
+
         }
     }
 

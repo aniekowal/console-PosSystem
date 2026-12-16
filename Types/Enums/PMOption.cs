@@ -6,6 +6,7 @@ enum PMOption
     Help,
     Save,
     Add,
-    Exit
+    Exit,
+    Edit
 
 }

@@ -6,5 +6,8 @@ enum PMError
     SaveWithoutChanges,
     ExitWithoutSave,
     InvalidPriceFormat,
+    ProductNotFound,
+    ToMuchItemFound,
+    InvalidField
 
 }
