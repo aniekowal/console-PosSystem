@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.Tracing;
 using posConsole.Types;
 
 namespace posConsole.UserInterface;
@@ -126,6 +127,8 @@ class BasicConsoleUI : IUserInterface
                 return PMOption.Help;
             case "add":
                 return PMOption.Add;
+            case "edit":
+                return PMOption.Edit;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -154,6 +157,18 @@ class BasicConsoleUI : IUserInterface
             case PMError.SaveWithoutChanges:
                 Console.WriteLine("Nie rozpoczeto zapisu, nie ma zmiany");
                 break;
+            case PMError.InvalidPriceFormat:
+                Console.WriteLine("Zly format kwoty");
+                break;
+            case PMError.ProductNotFound:
+                Console.WriteLine("Produkt nie został znaleziony");
+                break;
+            case PMError.ToMuchItemFound:
+                Console.WriteLine("Znaleziono za duzo produktow, zmniejsz kryteria");
+                break;
+            case PMError.InvalidField:
+                Console.WriteLine("Podane dane sa w zlym formacie");
+                break;
         }
     }
 
@@ -162,6 +177,7 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine("save - zapisz plik");
         Console.WriteLine("exit - wyjdz");
         Console.WriteLine("add - dodaj produkt");
+        Console.WriteLine("edit - edytuj dany produkt");
     }
 
     RawProduct IUserInterface.AskPMAddData()
@@ -182,5 +198,67 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine($"Dodanie produktu     --- {addStatus}");
         if(addStatus == AddStatus.Success) Console.WriteLine("Produkt został dodany pomyslnie");
         else Console.WriteLine("Produkt nie został dodany");
+    }
+
+    PMEditSearchOption IUserInterface.AskPMSearchOption()
+    {
+        Console.Write("Czy chesz szukac wiele elementow? [T/N]");
+        string? option = Console.ReadLine();
+        if(option != null && option.Equals("T", StringComparison.CurrentCultureIgnoreCase)) return PMEditSearchOption.SearchName;
+        else if(option != null && option.Equals("N", StringComparison.CurrentCultureIgnoreCase)) return PMEditSearchOption.SearchEan;
+        else return PMEditSearchOption.NotSelected;
+    }
+
+    string? IUserInterface.AskEan()
+    {
+        Console.Write("Podaj EAN: ");
+        return Console.ReadLine();
+    }
+
+    string? IUserInterface.AskName()
+    {
+        Console.Write("Podaj nazwe: ");
+        return Console.ReadLine();
+    }
+
+    Product? IUserInterface.ChoseProduct(List<Product> tab)
+    {
+        int counter = 0;
+        foreach(Product item in tab)
+        {
+            Console.WriteLine($"#{counter++} --- {item.Name} - {item.Ean}");
+        }
+        Console.Write("Wybiesz element: ");
+        string? strOption = Console.ReadLine();
+        int option;
+        if(!int.TryParse(strOption, out option) || option < 0 || option > counter-1)
+        {
+            return null;
+        }
+        else return tab[option];
+
+
+    }
+
+    PMEditOption IUserInterface.AskPMEditOption()
+    {
+        Console.Write("[EDIT]> ");
+        string? option = Console.ReadLine();
+        switch (option)
+        {
+            case "discard":
+                return PMEditOption.Discard;
+            case "help":
+                return PMEditOption.Help;
+            default:
+                Console.WriteLine("Zla komenda");
+                Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
+                return PMEditOption.NotInit;
+        }
+    }
+
+    void IUserInterface.PrintPMEditHelp()
+    {
+        Console.WriteLine("discard - porzuc edycje");
     }
 }

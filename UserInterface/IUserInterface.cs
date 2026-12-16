@@ -28,6 +28,18 @@ interface IUserInterface
     void PrintPMAddStatus(ProductStatus productStatus, AddStatus addStatus);
 
 
+    PMEditSearchOption AskPMSearchOption();
+    string? AskEan();
+    string? AskName();
+    Product? ChoseProduct(List<Product> tab);
+    void PrintPMEditHelp();
+
+
+    PMEditOption AskPMEditOption();
+
+
+
+
 
 
 }
