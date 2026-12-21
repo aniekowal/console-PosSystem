@@ -250,6 +250,8 @@ class BasicConsoleUI : IUserInterface
                 return PMEditOption.Discard;
             case "help":
                 return PMEditOption.Help;
+            case "diff":
+                return PMEditOption.Diff;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -260,5 +262,13 @@ class BasicConsoleUI : IUserInterface
     void IUserInterface.PrintPMEditHelp()
     {
         Console.WriteLine("discard - porzuc edycje");
+        Console.WriteLine("diff - pokarz zmiane");
+    }
+
+    void IUserInterface.PrintPMEditDiff(Product oldProduct, RawProduct rawProduct)
+    {
+        Console.WriteLine($"Name: {oldProduct.Name} -> {rawProduct.Name}");
+        Console.WriteLine($"Ean:  {oldProduct.Ean} -> {rawProduct.Ean}");
+        Console.WriteLine($"Price:{oldProduct.Price} -> {oldProduct.Price}");
     }
 }

@@ -146,6 +146,9 @@ class ProductManagementService
                 case PMEditOption.Help:
                     _userInterface.PrintPMEditHelp();
                     break;
+                case PMEditOption.Diff:
+                   _userInterface.PrintPMEditDiff(product, rawProduct);
+                   break;
 
             }
 

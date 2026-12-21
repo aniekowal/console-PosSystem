@@ -36,6 +36,7 @@ interface IUserInterface
 
 
     PMEditOption AskPMEditOption();
+    void PrintPMEditDiff(Product oldProduct, RawProduct rawProduct);
 
 
 

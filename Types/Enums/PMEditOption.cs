@@ -4,5 +4,6 @@ enum PMEditOption
 {
     NotInit,
     Help,
+    Diff,
     Discard
 }
