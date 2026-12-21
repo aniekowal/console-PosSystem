@@ -9,5 +9,6 @@ enum PMEditOption
     ChangeName,
     ChangePrice,
     Replace,
-    Discard
+    Discard,
+    Delete
 }

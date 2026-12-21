@@ -39,6 +39,7 @@ interface IUserInterface
     PMEditOption AskPMEditOption();
     void PrintPMEditDiff(Product oldProduct, RawProduct rawProduct);
     void PrintPMReplaceStatus(ProductStatus productStatus, ReplaceStatus replaceStatus);
+    void PrintPMDeleteStatus(DeleteStatus deleteStatus);
 
 
 

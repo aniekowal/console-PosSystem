@@ -266,6 +266,8 @@ class BasicConsoleUI : IUserInterface
                 return PMEditOption.ChangePrice;
             case "replace":
                 return PMEditOption.Replace;
+            case "delete":
+                return PMEditOption.Delete;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -294,5 +296,13 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine($"Zmiana produktu     --- {replaceStatus}");
         if(replaceStatus == ReplaceStatus.Success) Console.WriteLine("Produkt został zmieniony pomyslnie");
         else Console.WriteLine("Produkt nie został zmieniony");
+    }
+
+
+    void IUserInterface.PrintPMDeleteStatus(DeleteStatus deleteStatus)
+    {
+        Console.WriteLine($"Usuwanie produktu --- {deleteStatus}");
+        if(deleteStatus == DeleteStatus.Success) Console.WriteLine("Produkt został usuniety");
+        else Console.WriteLine("Produkt nie został usuniety");
     }
 }

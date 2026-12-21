@@ -195,6 +195,18 @@ class ProductManagementService
                     {
                         break;
                     }
+                case PMEditOption.Delete:
+                    DeleteStatus deleteStatus = _productService.TryDelete(product);
+                    _userInterface.PrintPMDeleteStatus(deleteStatus);
+                    if(deleteStatus == DeleteStatus.Success)
+                    {
+                        return true;
+                    }
+                    else
+                    {
+                        return false;
+                    }
+
 
 
 
