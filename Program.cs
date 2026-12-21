@@ -1,6 +1,6 @@
-﻿namespace posConsole;
-using posConsole.Services;
-using posConsole.UserInterface;
+﻿namespace PosConsole;
+using PosConsole.App.Services;
+using PosConsole.App.UserInterface;
 
 class Program
 {
