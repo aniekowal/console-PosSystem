@@ -31,6 +31,7 @@ interface IUserInterface
     PMEditSearchOption AskPMSearchOption();
     string? AskEan();
     string? AskName();
+    string? AskPrice();
     Product? ChoseProduct(List<Product> tab);
     void PrintPMEditHelp();
 

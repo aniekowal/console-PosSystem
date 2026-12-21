@@ -5,5 +5,8 @@ enum PMEditOption
     NotInit,
     Help,
     Diff,
+    ChangeEan,
+    ChangeName,
+    ChangePrice,
     Discard
 }

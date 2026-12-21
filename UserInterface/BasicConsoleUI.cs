@@ -221,6 +221,12 @@ class BasicConsoleUI : IUserInterface
         return Console.ReadLine();
     }
 
+    string? IUserInterface.AskPrice()
+    {
+        Console.Write("Podaj cene: ");
+        return Console.ReadLine();
+    }
+
     Product? IUserInterface.ChoseProduct(List<Product> tab)
     {
         int counter = 0;
@@ -252,6 +258,12 @@ class BasicConsoleUI : IUserInterface
                 return PMEditOption.Help;
             case "diff":
                 return PMEditOption.Diff;
+            case "change ean":
+                return PMEditOption.ChangeEan;
+            case "change name":
+                return PMEditOption.ChangeName;
+            case "change price":
+                return PMEditOption.ChangePrice;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -263,12 +275,13 @@ class BasicConsoleUI : IUserInterface
     {
         Console.WriteLine("discard - porzuc edycje");
         Console.WriteLine("diff - pokarz zmiane");
+        Console.WriteLine("chagne [ean/name/price] - zmiana danego pola");
     }
 
     void IUserInterface.PrintPMEditDiff(Product oldProduct, RawProduct rawProduct)
     {
         Console.WriteLine($"Name: {oldProduct.Name} -> {rawProduct.Name}");
         Console.WriteLine($"Ean:  {oldProduct.Ean} -> {rawProduct.Ean}");
-        Console.WriteLine($"Price:{oldProduct.Price} -> {oldProduct.Price}");
+        Console.WriteLine($"Price:{oldProduct.Price} -> {rawProduct.Price}");
     }
 }

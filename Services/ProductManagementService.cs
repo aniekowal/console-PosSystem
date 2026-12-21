@@ -149,6 +149,39 @@ class ProductManagementService
                 case PMEditOption.Diff:
                    _userInterface.PrintPMEditDiff(product, rawProduct);
                    break;
+                case PMEditOption.ChangeEan:
+                    string? ean = _userInterface.AskEan();
+                    if (string.IsNullOrWhiteSpace(ean))
+                    {
+                        _userInterface.PrintPMError(PMError.InvalidField);
+                    }
+                    else
+                    {
+                        rawProduct = new RawProduct(ean.Trim(), rawProduct.Name, rawProduct.Price);
+                    }
+                    break;
+                case PMEditOption.ChangeName:
+                    string? name = _userInterface.AskName();
+                    if (string.IsNullOrWhiteSpace(name))
+                    {
+                        _userInterface.PrintPMError(PMError.InvalidField);
+                    }
+                    else
+                    {
+                        rawProduct = new RawProduct(rawProduct.Ean, name.Trim(), rawProduct.Price);
+                    }
+                    break;
+                case PMEditOption.ChangePrice:
+                    string? price = _userInterface.AskPrice();
+                    if (string.IsNullOrWhiteSpace(price))
+                    {
+                        _userInterface.PrintPMError(PMError.InvalidField);
+                    }
+                    else
+                    {
+                        rawProduct = new RawProduct(rawProduct.Ean, rawProduct.Name, price.Trim());
+                    }
+                    break;
 
             }
 
