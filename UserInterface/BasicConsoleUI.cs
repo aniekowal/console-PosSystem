@@ -264,6 +264,8 @@ class BasicConsoleUI : IUserInterface
                 return PMEditOption.ChangeName;
             case "change price":
                 return PMEditOption.ChangePrice;
+            case "replace":
+                return PMEditOption.Replace;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -276,6 +278,7 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine("discard - porzuc edycje");
         Console.WriteLine("diff - pokarz zmiane");
         Console.WriteLine("chagne [ean/name/price] - zmiana danego pola");
+        Console.WriteLine("replace - zmien stary product na nowy");
     }
 
     void IUserInterface.PrintPMEditDiff(Product oldProduct, RawProduct rawProduct)
@@ -283,5 +286,13 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine($"Name: {oldProduct.Name} -> {rawProduct.Name}");
         Console.WriteLine($"Ean:  {oldProduct.Ean} -> {rawProduct.Ean}");
         Console.WriteLine($"Price:{oldProduct.Price} -> {rawProduct.Price}");
+    }
+
+    void IUserInterface.PrintPMReplaceStatus(ProductStatus productStatus, ReplaceStatus replaceStatus)
+    {
+        Console.WriteLine($"Weryfikacja produktu --- {productStatus}");
+        Console.WriteLine($"Zmiana produktu     --- {replaceStatus}");
+        if(replaceStatus == ReplaceStatus.Success) Console.WriteLine("Produkt został zmieniony pomyslnie");
+        else Console.WriteLine("Produkt nie został zmieniony");
     }
 }

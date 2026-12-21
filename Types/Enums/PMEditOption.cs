@@ -8,5 +8,6 @@ enum PMEditOption
     ChangeEan,
     ChangeName,
     ChangePrice,
+    Replace,
     Discard
 }

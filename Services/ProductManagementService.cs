@@ -182,6 +182,21 @@ class ProductManagementService
                         rawProduct = new RawProduct(rawProduct.Ean, rawProduct.Name, price.Trim());
                     }
                     break;
+                case PMEditOption.Replace:
+                    ProductStatus productStatus;
+                    ReplaceStatus replaceStatus;
+                    (productStatus, replaceStatus) = _productService.TryReplace(product, rawProduct);
+                    _userInterface.PrintPMReplaceStatus(productStatus, replaceStatus);
+                    if(replaceStatus == ReplaceStatus.Success)
+                    {
+                        return true;
+                    }
+                    else
+                    {
+                        break;
+                    }
+
+
 
             }
 
