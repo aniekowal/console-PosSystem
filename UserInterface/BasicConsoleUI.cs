@@ -221,6 +221,12 @@ class BasicConsoleUI : IUserInterface
         return Console.ReadLine();
     }
 
+    string? IUserInterface.AskPrice()
+    {
+        Console.Write("Podaj cene: ");
+        return Console.ReadLine();
+    }
+
     Product? IUserInterface.ChoseProduct(List<Product> tab)
     {
         int counter = 0;
@@ -250,6 +256,18 @@ class BasicConsoleUI : IUserInterface
                 return PMEditOption.Discard;
             case "help":
                 return PMEditOption.Help;
+            case "diff":
+                return PMEditOption.Diff;
+            case "change ean":
+                return PMEditOption.ChangeEan;
+            case "change name":
+                return PMEditOption.ChangeName;
+            case "change price":
+                return PMEditOption.ChangePrice;
+            case "replace":
+                return PMEditOption.Replace;
+            case "delete":
+                return PMEditOption.Delete;
             default:
                 Console.WriteLine("Zla komenda");
                 Console.WriteLine("Wpisz help aby wypisac dostepne komendy");
@@ -260,5 +278,31 @@ class BasicConsoleUI : IUserInterface
     void IUserInterface.PrintPMEditHelp()
     {
         Console.WriteLine("discard - porzuc edycje");
+        Console.WriteLine("diff - pokarz zmiane");
+        Console.WriteLine("chagne [ean/name/price] - zmiana danego pola");
+        Console.WriteLine("replace - zmien stary product na nowy");
+    }
+
+    void IUserInterface.PrintPMEditDiff(Product oldProduct, RawProduct rawProduct)
+    {
+        Console.WriteLine($"Name: {oldProduct.Name} -> {rawProduct.Name}");
+        Console.WriteLine($"Ean:  {oldProduct.Ean} -> {rawProduct.Ean}");
+        Console.WriteLine($"Price:{oldProduct.Price} -> {rawProduct.Price}");
+    }
+
+    void IUserInterface.PrintPMReplaceStatus(ProductStatus productStatus, ReplaceStatus replaceStatus)
+    {
+        Console.WriteLine($"Weryfikacja produktu --- {productStatus}");
+        Console.WriteLine($"Zmiana produktu     --- {replaceStatus}");
+        if(replaceStatus == ReplaceStatus.Success) Console.WriteLine("Produkt został zmieniony pomyslnie");
+        else Console.WriteLine("Produkt nie został zmieniony");
+    }
+
+
+    void IUserInterface.PrintPMDeleteStatus(DeleteStatus deleteStatus)
+    {
+        Console.WriteLine($"Usuwanie produktu --- {deleteStatus}");
+        if(deleteStatus == DeleteStatus.Success) Console.WriteLine("Produkt został usuniety");
+        else Console.WriteLine("Produkt nie został usuniety");
     }
 }

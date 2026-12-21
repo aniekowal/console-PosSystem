@@ -31,11 +31,15 @@ interface IUserInterface
     PMEditSearchOption AskPMSearchOption();
     string? AskEan();
     string? AskName();
+    string? AskPrice();
     Product? ChoseProduct(List<Product> tab);
     void PrintPMEditHelp();
 
 
     PMEditOption AskPMEditOption();
+    void PrintPMEditDiff(Product oldProduct, RawProduct rawProduct);
+    void PrintPMReplaceStatus(ProductStatus productStatus, ReplaceStatus replaceStatus);
+    void PrintPMDeleteStatus(DeleteStatus deleteStatus);
 
 
 

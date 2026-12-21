@@ -10,7 +10,7 @@ class ProductService
         _productDB = productDB;
     }
 
-    public (ProductStatus,AddStatus) TryAdd(RawProduct rawProduct)
+    public (ProductStatus, AddStatus) TryAdd(RawProduct rawProduct)
     {
         decimal tempPrice;
         if(!decimal.TryParse(rawProduct.Price, out tempPrice)) return (ProductStatus.InvalidPrice, AddStatus.NotStarted);
@@ -19,6 +19,37 @@ class ProductService
 
         AddStatus addStatus = _productDB.TryAdd(new Product(rawProduct.Name,tempPrice,rawProduct.Ean));
         return (productStatus,addStatus);
+
+    }
+
+    public (ProductStatus, ReplaceStatus) TryReplace(Product product, RawProduct rawProduct)
+    {
+        decimal tempPrice;
+        if(!decimal.TryParse(rawProduct.Price, out tempPrice)) return (ProductStatus.InvalidPrice, ReplaceStatus.NotStarted);
+        ProductStatus productStatus = Product.ValidateData(rawProduct.Name,tempPrice,rawProduct.Ean);
+        if(productStatus != ProductStatus.Success) return (productStatus, ReplaceStatus.NotStarted);
+
+
+
+        if(product.Ean != rawProduct.Ean)
+        {
+            if(SearchByEan(rawProduct.Ean)!=null) return (productStatus, ReplaceStatus.ExistingEan);
+        }
+        Product newProduct = new Product(rawProduct.Name,tempPrice,rawProduct.Ean);
+        if(newProduct.Equals(product))
+        {
+            return (ProductStatus.Success, ReplaceStatus.NothingChange);
+        }
+        DeleteStatus deleteStatus = _productDB.TryDelete(product);
+        AddStatus addStatus = _productDB.TryAdd(newProduct);
+        if(deleteStatus == DeleteStatus.Success && addStatus == AddStatus.Success)
+        {
+            return (ProductStatus.Success, ReplaceStatus.Success);
+        }
+        else
+        {
+            return (ProductStatus.Success, ReplaceStatus.SaveCorupted);
+        }
 
     }
 

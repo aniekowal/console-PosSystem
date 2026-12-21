@@ -4,5 +4,11 @@ enum PMEditOption
 {
     NotInit,
     Help,
-    Discard
+    Diff,
+    ChangeEan,
+    ChangeName,
+    ChangePrice,
+    Replace,
+    Discard,
+    Delete
 }
