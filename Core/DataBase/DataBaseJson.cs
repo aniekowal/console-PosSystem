@@ -86,6 +86,7 @@ abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
             clearCode = IOMethods.TryDelete(Path.Combine(_path,"savetemp.json"));
             return(FileMoveStatus, clearCode);
         }
+        _isModified = false;
         return(IOStatus.Success,IOStatus.Success);
 
     }

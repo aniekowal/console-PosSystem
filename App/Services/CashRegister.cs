@@ -3,6 +3,7 @@ namespace PosConsole.App.Services;
 using PosConsole.Core.DataBases;
 using PosConsole.Core.Services;
 using PosConsole.App.UserInterface;
+using PosConsole.App.Screens;
 
 
 sealed class CashRegister
@@ -12,7 +13,7 @@ sealed class CashRegister
     private readonly InitializationService _initializationService;
     private readonly NavigationService _navigationService;
     private readonly SaleService _saleService;
-    private readonly ProductManagementService _productManagementService;
+    private readonly ProductMenuScreen _productMenuScreen;
     public CashRegister(string productDBPath, IUserInterface userInterface)
     {
         var productDB = new ProductDataBase(productDBPath);
@@ -20,8 +21,8 @@ sealed class CashRegister
         _productService = new ProductService(productDB);
         _initializationService = new InitializationService(productDB, userInterface);
         _saleService = new SaleService(_productService, userInterface);
-        _productManagementService = new ProductManagementService(_productService, userInterface);
-        _navigationService = new NavigationService(_saleService, _productManagementService, userInterface);
+        _productMenuScreen = new ProductMenuScreen(_productService);
+        _navigationService = new NavigationService(_saleService, _productMenuScreen, userInterface);
     }
 
     public Task<bool> TryInitializeAsync() => _initializationService.TryInitializeAsync();

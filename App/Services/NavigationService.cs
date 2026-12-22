@@ -2,14 +2,16 @@ namespace PosConsole.App.Services;
 
 using PosConsole.App.UserInterface;
 using PosConsole.App.Enums;
+using PosConsole.App.Screens;
+
 class NavigationService
 {
     private readonly IUserInterface _userInterface;
     private readonly SaleService _saleService;
-    private readonly ProductManagementService _productManagementService;
+    private readonly ProductMenuScreen _productManagementService;
     private ServiceSelector _serviceSelector;
 
-    public NavigationService(SaleService saleService, ProductManagementService productManagementService, IUserInterface userInterface )
+    public NavigationService(SaleService saleService, ProductMenuScreen productManagementService, IUserInterface userInterface )
     {
         _userInterface = userInterface;
         _saleService = saleService;

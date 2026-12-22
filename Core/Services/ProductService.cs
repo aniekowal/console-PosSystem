@@ -62,4 +62,5 @@ class ProductService
 
     public Task<(IOStatus, IOStatus)> TrySaveAsync() => _productDB.TrySaveAsync();
 
+    public bool IsModified() => _productDB.IsModified();
 }
