@@ -1,3 +1,5 @@
+using System.Reflection.Metadata.Ecma335;
+
 namespace PosConsole.Core.DataBases;
 using System.Collections.ObjectModel;
 using PosConsole.Core.Types;
@@ -7,11 +9,15 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
 {
     private List<T> _dataBaseList;
     private HashSet<T> _dataBaseHS;
+    protected bool _isModified;
+
+    public bool IsModified() => _isModified;
 
     public DataBase(List<T> dbList)
     {
         _dataBaseList = new List<T>(dbList);
         _dataBaseHS = new HashSet<T>(dbList);
+        _isModified = false;
     }
 
     protected ReadOnlyCollection<T> GetList()
@@ -36,6 +42,7 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
         {
             _dataBaseHS.Add(item);
             _dataBaseList.Add(item);
+            _isModified = true;
             return AddStatus.Success;
         }
         else return AddStatus.ExistingElement;
@@ -47,6 +54,7 @@ abstract class DataBase<T> where T: IDataBaseItem<T>
         {
             _dataBaseHS.Remove(item);
             _dataBaseList.Remove(item);
+            _isModified = true;
             return DeleteStatus.Success;
         }
         else return DeleteStatus.NotFound;
