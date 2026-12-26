@@ -1,6 +1,6 @@
 namespace PosConsole.Core.Enums;
 
-enum AddStatus
+public enum AddStatus
 {
     NotStarted,
     Success,

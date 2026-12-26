@@ -1,7 +1,7 @@
 namespace PosConsole.Core.Types;
 using PosConsole.Core.Enums;
 
-sealed class Product: IDataBaseItem<Product>
+sealed public class Product: IDataBaseItem<Product>
 {
     public string Name {get;}
     public decimal Price {get; }

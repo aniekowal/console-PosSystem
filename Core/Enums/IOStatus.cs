@@ -1,7 +1,7 @@
 namespace PosConsole.Core.Enums;
 
 
-enum IOStatus
+public enum IOStatus
 {
     NotInit = -1,
     Success = 0,

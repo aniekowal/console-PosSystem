@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 using PosConsole.Core.Types;
 using PosConsole.Core.Enums;
 
-abstract class DataBase<T> where T: IDataBaseItem<T>
+abstract public class DataBase<T> where T: IDataBaseItem<T>
 {
     private List<T> _dataBaseList;
     private HashSet<T> _dataBaseHS;

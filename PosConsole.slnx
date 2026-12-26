@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/App/">
+    <Project Path="App/POS-CONSOLE.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core/PosConsole.Core.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/PosConsole.Core.Tests.csproj" />
+  </Folder>
+</Solution>

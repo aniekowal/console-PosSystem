@@ -1,6 +1,6 @@
 namespace PosConsole.Core.Enums;
 
-enum ProductStatus
+public enum ProductStatus
 {
     Success = 0,
     InvalidParsingPrice,
