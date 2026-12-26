@@ -4,7 +4,7 @@ using PosConsole.Core.Types;
 using PosConsole.Core.Enums;
 using System.IO;
 
-abstract class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
+abstract public class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
 {
     private string _path;
 

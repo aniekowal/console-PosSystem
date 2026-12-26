@@ -1,9 +1,9 @@
 namespace PosConsole.Core.DataBases;
 using PosConsole.Core.Types;
 using PosConsole.Core.Enums;
-sealed class ProductDataBase: DataBaseJson<Product>
+sealed public class ProductDataBase: DataBaseJson<Product>
 {
-    internal ProductDataBase(string path) : base(path) {}
+    public ProductDataBase(string path) : base(path) {}
 
     public override AddStatus TryAdd(Product item)
     {

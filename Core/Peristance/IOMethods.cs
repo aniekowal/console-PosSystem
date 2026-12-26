@@ -4,7 +4,7 @@ using System;
 using System.IO;
 using PosConsole.Core.Enums;
 
-static class IOMethods
+static internal class IOMethods
 {
     public static IOStatus TryDelete(string file)
     {

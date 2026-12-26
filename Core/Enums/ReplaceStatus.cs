@@ -1,6 +1,6 @@
 namespace PosConsole.Core.Enums;
 
-enum ReplaceStatus
+public enum ReplaceStatus
 {
     NotStarted,
     Success,

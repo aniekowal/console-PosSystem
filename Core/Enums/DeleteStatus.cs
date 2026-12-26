@@ -1,6 +1,6 @@
 namespace PosConsole.Core.Enums;
 
-enum DeleteStatus
+public enum DeleteStatus
 {
     NotStarted,
     Success,

@@ -1,5 +1,5 @@
 namespace PosConsole.Core.Types;
-record RawProduct
+public record RawProduct
 {
     public string Ean;
     public string Name;

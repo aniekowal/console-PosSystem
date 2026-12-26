@@ -2,7 +2,7 @@ namespace PosConsole.Core.Services;
 using PosConsole.Core.DataBases;
 using PosConsole.Core.Enums;
 using PosConsole.Core.Types;
-class ProductService
+public sealed class ProductService
 {
     private readonly ProductDataBase _productDB;
 
