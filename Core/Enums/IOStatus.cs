@@ -3,8 +3,8 @@ namespace PosConsole.Core.Enums;
 
 public enum IOStatus
 {
-    NotInit = -1,
-    Success = 0,
+    NotStarted = 0,
+    Success = 1,
     FileNotFound,
     DirectoryNotFound,
     AccessDenied,

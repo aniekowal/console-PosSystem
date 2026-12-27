@@ -62,7 +62,7 @@ class BasicConsoleUI : IUserInterface
         Console.WriteLine($"Znaleziono {count} plików backapowych");
     }
 
-    public void PrintRecoveryStatus(RecoveryInitOption option, IOStatus saveStatus = IOStatus.NotInit, string fileName = "")
+    public void PrintRecoveryStatus(RecoveryInitOption option, IOStatus saveStatus = IOStatus.NotStarted, string fileName = "")
     {
         if(option== RecoveryInitOption.Reload)              Console.WriteLine($"Zakonczono ponownego wczytania save --- {saveStatus}");
         else if(option == RecoveryInitOption.LoadBackup)    Console.WriteLine($"Pruba wczytania backup [{fileName}] --- {saveStatus}");

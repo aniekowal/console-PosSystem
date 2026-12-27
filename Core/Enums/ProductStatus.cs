@@ -2,7 +2,8 @@ namespace PosConsole.Core.Enums;
 
 public enum ProductStatus
 {
-    Success = 0,
+    NotStarted = 0,
+    Success,
     InvalidParsingPrice,
     InvalidEan,
     InvalidEanControlSum,

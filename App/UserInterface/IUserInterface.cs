@@ -12,7 +12,7 @@ interface IUserInterface
     void PrintInitSuccess();
 
     RecoveryInitOption AskRecoveryOption();
-    void PrintRecoveryStatus(RecoveryInitOption option, IOStatus saveStatus = IOStatus.NotInit, string fileName = "");
+    void PrintRecoveryStatus(RecoveryInitOption option, IOStatus saveStatus = IOStatus.NotStarted, string fileName = "");
     void PrintRecoveryBackupListStatus(IOStatus status, int count);
     string AskRecoveryBackupOption(List<string> tab);
 }
