@@ -26,7 +26,7 @@ abstract public class DataBaseJson<T>: DataBase<T> where T: IDataBaseItem<T>
             nameCounter++;
         }
 
-        IOStatus clearCode = IOStatus.NotInit;
+        IOStatus clearCode = IOStatus.NotStarted;
         List<T> DatabaseList = new List<T>(GetList());
         HashSet<T> DataBaseHashSet = new HashSet<T>(GetHashSet());
 
