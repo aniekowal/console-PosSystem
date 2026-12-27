@@ -10,7 +10,9 @@ sealed class CashRegister
 {
     private readonly IUserInterface _userInterface;
     private readonly ProductService _productService;
-    private readonly InitializationService _initializationService;
+
+    private readonly InitScreen _initScreen;
+    private readonly InitService _initService;
     private readonly MainMenuScreen _mainMenuScreen;
     private readonly SaleService _saleService;
     private readonly ProductMenuScreen _productMenuScreen;
@@ -19,12 +21,13 @@ sealed class CashRegister
         var productDB = new ProductDataBase(productDBPath);
         _userInterface = userInterface;
         _productService = new ProductService(productDB);
-        _initializationService = new InitializationService(productDB, userInterface);
+        _initService = new InitService(productDB);
+        _initScreen = new InitScreen(_initService);
         _saleService = new SaleService(_productService, userInterface);
         _productMenuScreen = new ProductMenuScreen(_productService);
         _mainMenuScreen = new MainMenuScreen(_saleService, _productMenuScreen);
     }
 
-    public Task<bool> TryInitializeAsync() => _initializationService.TryInitializeAsync();
+    public Task<bool> TryInitializeAsync() => _initScreen.RunAsync();
     public Task RunAsync()  => _mainMenuScreen.RunAsync();
 }
