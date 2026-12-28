@@ -1,0 +1,58 @@
+using PosConsole.Core.DataBases;
+using PosConsole.Core.Enums;
+using PosConsole.Core.Services;
+using PosConsole.Core.Types;
+
+namespace PosConsole.Core.Tests;
+
+public sealed class SaleServiceTest
+{
+    private readonly string _path = Directory.CreateTempSubdirectory().FullName;
+    private readonly ProductService _productService;
+    private readonly SaleService _saleService;
+
+
+    public SaleServiceTest()
+    {
+        ProductDataBase productDataBase = new ProductDataBase(_path);
+        _productService = new ProductService(productDataBase);
+        _saleService = new SaleService(_productService);
+    }
+
+    [Theory]
+    [InlineData("5901234123457", true, 2,true)]
+    [InlineData ("5900000000015",true , 1 ,true)]
+    [InlineData("5900000000022", false , 2 ,true)]
+    [InlineData("5900000000015", true , -1 , false)]
+    [InlineData("5900000000015", true , 0 , false)]
+    [InlineData("5900000000022", false , -1 , false)]
+    public void TryAdd_Test(string ean, bool validEan, int quantity, bool validQuantity)
+    {
+        (ProductStatus ps1, AddStatus as1) = _productService.TryAdd(new RawProduct("5901234123457","aaa","1,99"));
+        (ProductStatus ps2, AddStatus as2) = _productService.TryAdd(new RawProduct("5900000000015","bbb","2,99"));
+        Assert.Equal(ProductStatus.Success, ps1);
+        Assert.Equal(ProductStatus.Success, ps2);
+        Assert.Equal(AddStatus.Success, as1);
+        Assert.Equal(AddStatus.Success, as2);
+
+        SaleStatus saleStatus = _saleService.TryAdd(ean,quantity);
+
+        if(!validEan)
+        {
+            Assert.Equal(SaleStatus.ItemNotFound, saleStatus);
+            Assert.Empty(_saleService.ReturnReadOnlyList());
+        }
+        else if(!validQuantity)
+        {
+            Assert.Equal(SaleStatus.InvalidQuantity, saleStatus);
+            Assert.Empty(_saleService.ReturnReadOnlyList());
+        }
+        else
+        {
+            Assert.Equal(SaleStatus.Success, saleStatus);
+            Assert.Contains(_saleService.ReturnReadOnlyList(), x => x.Product.Ean == ean && x.Quantity == quantity);
+        }
+
+    }
+
+}
