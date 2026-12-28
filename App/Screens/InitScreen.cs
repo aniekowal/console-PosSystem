@@ -18,41 +18,41 @@ internal class InitScreen
     {
         IOStatus ProductDBStatus = await _initService.TryInitAsync();
         List<RecoveryInitOption> RecoveryOptions = new List<RecoveryInitOption>{RecoveryInitOption.Reload,RecoveryInitOption.LoadBackup,RecoveryInitOption.Cancel};
-        BasicSpectreMethods.WriteStatus(ProductDBStatus,IOStatus.Success, "Status wczytania bazy produktow");
+        BasicSpectreMethods.WriteStatus(ProductDBStatus,IOStatus.Success, "Product database load status");
 
         while (true)
         {
             if(ProductDBStatus != IOStatus.Success)
             {
 
-                RecoveryInitOption option = BasicSpectreMethods.PromptOptions(RecoveryOptions, RecoveryOptionToString, "Wybierz obcje odzyskiwania bazy produktow");
+                RecoveryInitOption option = BasicSpectreMethods.PromptOptions(RecoveryOptions, RecoveryOptionToString, "Choose a product database recovery option");
                 if(option == RecoveryInitOption.Reload)
                 {
                     ProductDBStatus = await _initService.TryInitAsync();
-                    BasicSpectreMethods.WriteStatus(ProductDBStatus,IOStatus.Success, "Status reloadu bazy produktow");
+                    BasicSpectreMethods.WriteStatus(ProductDBStatus,IOStatus.Success, "Product database reload status");
                 }
                 else if(option == RecoveryInitOption.LoadBackup)
                 {
                     List<string> backupList;
                     IOStatus backupListStatus;
                     (backupList, backupListStatus) = _initService.TryListBackups();
-                    BasicSpectreMethods.WriteStatus(backupListStatus,IOStatus.Success, "Status listowania backupow bazy produktow");
+                    BasicSpectreMethods.WriteStatus(backupListStatus,IOStatus.Success, "Product database backup listing status");
                     int countBackups = backupList.Count();
                     if(backupListStatus != IOStatus.Success)
                     {
-                        AnsiConsole.MarkupLine("Brak mozliwosci wylistowania backupow");
+                        AnsiConsole.MarkupLine("Could not list backups");
                         continue;
                     }
                     else if(countBackups == 0)
                     {
-                        AnsiConsole.MarkupLine("Nie znaleziono backupow");
+                        AnsiConsole.MarkupLine("No backups found");
                         continue;
                     }
                     else
                     {
-                        string backupFile = BasicSpectreMethods.PromptOptions(backupList, x => x, "Wybierz save do odzysku");
+                        string backupFile = BasicSpectreMethods.PromptOptions(backupList, x => x, "Choose a backup to restore");
                         ProductDBStatus = await _initService.TryInitBackupAsync(backupFile);
-                        BasicSpectreMethods.WriteStatus(ProductDBStatus,IOStatus.Success, "Status załadowania backupu bazy produktow");
+                        BasicSpectreMethods.WriteStatus(ProductDBStatus,IOStatus.Success, "Product database backup load status");
                     }
                 }
                 else if(option == RecoveryInitOption.Cancel)
@@ -62,8 +62,8 @@ internal class InitScreen
             }
             else
             {
-                AnsiConsole.MarkupLine("Baza prokutków została wczytania poprawnie");
-                AnsiConsole.MarkupLine("Wcisnij dowolny przycisk aby kontynułowac");
+                AnsiConsole.MarkupLine("Product database loaded successfully");
+                AnsiConsole.MarkupLine("Press any key to continue");
                 Console.ReadKey();
                 return true;
             }
@@ -75,9 +75,9 @@ internal class InitScreen
 
     private string RecoveryOptionToString(RecoveryInitOption option)
     {
-        if(option == RecoveryInitOption.Reload) return "Reload pliku zapisu";
-        else if(option == RecoveryInitOption.LoadBackup) return "Zaladuj plik zapisu";
-        else if(option == RecoveryInitOption.Cancel) return "Zakoncz odzyskliwanie";
+        if(option == RecoveryInitOption.Reload) return "Reload save file";
+        else if(option == RecoveryInitOption.LoadBackup) return "Load a backup";
+        else if(option == RecoveryInitOption.Cancel) return "Cancel recovery";
         else throw new ArgumentOutOfRangeException();
     }
 }

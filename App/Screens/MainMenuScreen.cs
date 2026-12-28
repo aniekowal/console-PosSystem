@@ -22,7 +22,7 @@ class MainMenuScreen
             Console.Clear();
             AnsiConsole.Write(new FigletText("CONSOLE POS").Color(Color.DarkViolet));
             var option = AnsiConsole.Prompt<MainMenuSelector>(new SelectionPrompt<MainMenuSelector>()
-                .Title("Wybierz opcje")
+                .Title("Choose an option")
                 .AddChoices(MainMenuSelector.NewCard, MainMenuSelector.ProductDB, MainMenuSelector.Quit)
                 .UseConverter(e => MainMenuSelectorToString(e)));
 
@@ -46,11 +46,11 @@ class MainMenuScreen
         switch (mainMenuSelector)
         {
             case MainMenuSelector.NewCard:
-                return "Nowy rachunek";
+                return "New sale";
             case MainMenuSelector.ProductDB:
-                return "Edycja bazy produktów";
+                return "Edit product database";
             case MainMenuSelector.Quit:
-                return "Wyłacz system";
+                return "Quit";
             default:
                 throw new ArgumentOutOfRangeException();
         }

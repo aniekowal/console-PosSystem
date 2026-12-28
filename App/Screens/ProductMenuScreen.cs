@@ -15,7 +15,7 @@ class ProductMenuScreen
     public async Task RunAsync()
     {
         Console.Clear();
-        Console.WriteLine("MENU EDYCJI BAZY PRODUKTOW");
+        Console.WriteLine("PRODUCT DATABASE MENU");
         while (true)
         {
             Console.Write(">");
@@ -29,18 +29,18 @@ class ProductMenuScreen
                         IOStatus saveStatus;
                         IOStatus clearStatus;
                         (saveStatus,clearStatus) = await _productService.TrySaveAsync();
-                        Console.WriteLine($"Status zapisu --- {saveStatus}");
-                        if(saveStatus == IOStatus.Success) Console.WriteLine("Zapisz przeszedl pomyslnie");
+                        Console.WriteLine($"Save status --- {saveStatus}");
+                        if(saveStatus == IOStatus.Success) Console.WriteLine("Saved successfully");
                         else
                         {
-                            Console.WriteLine($"Staus odzysku --- {clearStatus}");
-                            Console.WriteLine("Zapis nie powiodl sie");
+                            Console.WriteLine($"Cleanup status --- {clearStatus}");
+                            Console.WriteLine("Save failed");
                         }
                         break;
                     }
                     else
                     {
-                        Console.WriteLine("Brak zmian --- nie dokonano zapisu");
+                        Console.WriteLine("No changes --- nothing was saved");
                         break;
                     }
 
@@ -49,7 +49,7 @@ class ProductMenuScreen
 
                     else
                     {
-                        Console.WriteLine("Brak mozliwosci wyjscia bez zapisu");
+                        Console.WriteLine("Cannot exit with unsaved changes");
                         break;
                     }
 
@@ -59,30 +59,30 @@ class ProductMenuScreen
                     string? price = BasicPrompts.AskField("Price");
                     if(string.IsNullOrWhiteSpace(ean) || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(price))
                     {
-                        Console.WriteLine("Pola nie zostaly uzupelnione");
+                        Console.WriteLine("All fields are required");
                         break;
                     }
                     RawProduct rawProduct = new RawProduct(ean.Trim(), name.Trim(), price.Trim());
                     ProductStatus productStatus;
                     AddStatus addStatus;
                     (productStatus, addStatus) = _productService.TryAdd(rawProduct);
-                    Console.WriteLine($"Weryfikacja produktu --- {productStatus}");
-                    Console.WriteLine($"Dodanie produktu     --- {addStatus}");
-                    if(addStatus == AddStatus.Success) Console.WriteLine("Produkt został dodany pomyslnie");
-                    else Console.WriteLine("Produkt nie został dodany");
+                    Console.WriteLine($"Product validation --- {productStatus}");
+                    Console.WriteLine($"Product add        --- {addStatus}");
+                    if(addStatus == AddStatus.Success) Console.WriteLine("Product added successfully");
+                    else Console.WriteLine("Product was not added");
                     break;
 
                 case "help":
-                    Console.WriteLine("save - zapisz plik");
-                    Console.WriteLine("exit - wyjdz");
-                    Console.WriteLine("add - dodaj produkt");
-                    Console.WriteLine("edit - edytuj dany produkt");
+                    Console.WriteLine("save - save changes to file");
+                    Console.WriteLine("exit - leave this menu");
+                    Console.WriteLine("add - add a product");
+                    Console.WriteLine("edit - edit a product");
                     break;
                 case "edit":
                     EditProduct();
                     break;
                 default:
-                    Console.WriteLine("Nie podano poprawnej opcji");
+                    Console.WriteLine("Invalid option");
                     break;
             }
         }
@@ -90,13 +90,13 @@ class ProductMenuScreen
 
     private void EditProduct()
     {
-        Console.Write("Wyszukaj produkt po nazwie lub ean [N/E]: ");
+        Console.Write("Search product by name or EAN [N/E]: ");
         string? searchOption = Console.ReadLine();
         Product? product;
         RawProduct rawProduct;
         if (string.IsNullOrWhiteSpace(searchOption))
         {
-            Console.WriteLine("Pole nie moze byc puste");
+            Console.WriteLine("Field cannot be empty");
             return;
         }
         if(string.Equals(searchOption, "e", StringComparison.OrdinalIgnoreCase))
@@ -104,29 +104,29 @@ class ProductMenuScreen
             string? ean = BasicPrompts.AskField("Ean");
             if(string.IsNullOrWhiteSpace(ean))
             {
-                Console.Write("Pole nie moze byc puste");
+                Console.Write("Field cannot be empty");
                 return;
             }
             product = _productService.SearchByEan(ean.Trim());
             if(product == null)
             {
-                Console.WriteLine("Produkt nie zostal znaleziony");
+                Console.WriteLine("Product not found");
                 return;
             }
         }
         else if(string.Equals(searchOption, "n", StringComparison.OrdinalIgnoreCase))
         {
-            string? name = BasicPrompts.AskField("Nazwa");
+            string? name = BasicPrompts.AskField("Name");
             if(string.IsNullOrWhiteSpace(name))
             {
-                Console.Write("Pole nie moze byc puste");
+                Console.Write("Field cannot be empty");
                 return;
             }
             List<Product> tabProduct = _productService.SearchByName(name);
             int tabLenght = tabProduct.Count();
             if (tabLenght == 0)
             {
-                Console.WriteLine("Produkt nie zostal znaleziony");
+                Console.WriteLine("Product not found");
                 return;
             }
             else if(tabLenght == 1)
@@ -136,7 +136,7 @@ class ProductMenuScreen
             }
             else if(tabLenght > 20)
             {
-                Console.WriteLine("Znaleziono za duzo elementow, zmniejsz kryteria");
+                Console.WriteLine("Too many results, narrow your search");
                 return;
             }
             else
@@ -146,12 +146,12 @@ class ProductMenuScreen
                 {
                     Console.WriteLine($"#{counter++} --- {item.Name} - {item.Ean}");
                 }
-                Console.Write("Wybiesz element: ");
+                Console.Write("Choose an item: ");
                 string? strOption = Console.ReadLine();
                 int option;
                 if(!int.TryParse(strOption, out option) || option < 0 || option > counter-1)
                 {
-                    Console.WriteLine("Nie wybrano poprawnej opcji");
+                    Console.WriteLine("Invalid option");
                     return;
                 }
                 product = tabProduct[option];
@@ -159,12 +159,12 @@ class ProductMenuScreen
         }
         else
         {
-            Console.WriteLine("Nie podano poprawnej opcji");
+            Console.WriteLine("Invalid option");
             return;
         }
 
         rawProduct = new RawProduct(product.Ean, product.Name, product.Price.ToString());
-        Console.WriteLine("Wybrano produkt");
+        Console.WriteLine("Selected product");
         Console.WriteLine($"{product.Name} --- {product.Ean} --- {product.Price}");
 
         while (true)
@@ -177,10 +177,10 @@ class ProductMenuScreen
                 case "discard":
                     return;
                 case "help":
-                    Console.WriteLine("discard - porzuc edycje");
-                    Console.WriteLine("diff - pokarz zmiane");
-                    Console.WriteLine("chagne [ean/name/price] - zmiana danego pola");
-                    Console.WriteLine("replace - zmien stary product na nowy");
+                    Console.WriteLine("discard - discard changes");
+                    Console.WriteLine("diff - show changes");
+                    Console.WriteLine("change [ean/name/price] - change the given field");
+                    Console.WriteLine("replace - replace the old product with the new one");
                     break;
                 case "diff":
                     Console.WriteLine($"Name: {product.Name} -> {rawProduct.Name}");
@@ -191,7 +191,7 @@ class ProductMenuScreen
                     string? ean = BasicPrompts.AskField("Ean");
                     if (string.IsNullOrWhiteSpace(ean))
                     {
-                        Console.WriteLine("Nie podano poprawnie ean");
+                        Console.WriteLine("Invalid EAN");
                     }
                     else
                     {
@@ -202,7 +202,7 @@ class ProductMenuScreen
                     string? name = BasicPrompts.AskField("Name");
                     if (string.IsNullOrWhiteSpace(name))
                     {
-                        Console.WriteLine("Nie podano poprawnie nazwy");
+                        Console.WriteLine("Invalid name");
                     }
                     else
                     {
@@ -213,7 +213,7 @@ class ProductMenuScreen
                     string? price = BasicPrompts.AskField("Price");
                     if (string.IsNullOrWhiteSpace(price))
                     {
-                        Console.WriteLine("Nie podano poprawnie ceny");
+                        Console.WriteLine("Invalid price");
                     }
                     else
                     {
@@ -225,10 +225,10 @@ class ProductMenuScreen
                     ReplaceStatus replaceStatus;
                     (productStatus, replaceStatus) = _productService.TryReplace(product, rawProduct);
 
-                    Console.WriteLine($"Weryfikacja produktu --- {productStatus}");
-                    Console.WriteLine($"Zmiana produktu     --- {replaceStatus}");
-                    if(replaceStatus == ReplaceStatus.Success) Console.WriteLine("Produkt został zmieniony pomyslnie");
-                    else Console.WriteLine("Produkt nie został zmieniony");
+                    Console.WriteLine($"Product validation --- {productStatus}");
+                    Console.WriteLine($"Product replace    --- {replaceStatus}");
+                    if(replaceStatus == ReplaceStatus.Success) Console.WriteLine("Product replaced successfully");
+                    else Console.WriteLine("Product was not replaced");
 
                     if(replaceStatus == ReplaceStatus.Success)
                     {
@@ -239,12 +239,12 @@ class ProductMenuScreen
                         break;
                     }
                 case "delete":
-                    if(!BasicPrompts.AskBool("Czy chesz usunac ten produkt")) break;
+                    if(!BasicPrompts.AskBool("Do you want to delete this product? [y/n]")) break;
                     DeleteStatus deleteStatus = _productService.TryDelete(product);
 
-                    Console.WriteLine($"Usuwanie produktu --- {deleteStatus}");
-                    if(deleteStatus == DeleteStatus.Success) Console.WriteLine("Produkt został usuniety");
-                    else Console.WriteLine("Produkt nie został usuniety");
+                    Console.WriteLine($"Product delete --- {deleteStatus}");
+                    if(deleteStatus == DeleteStatus.Success) Console.WriteLine("Product deleted");
+                    else Console.WriteLine("Product was not deleted");
 
                     if(deleteStatus == DeleteStatus.Success)
                     {
@@ -255,7 +255,7 @@ class ProductMenuScreen
                         break;
                     }
                 default:
-                    Console.WriteLine("Nie podano poprawnej opcji");
+                    Console.WriteLine("Invalid option");
                     break;
             }
 

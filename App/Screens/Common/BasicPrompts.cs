@@ -16,7 +16,7 @@ static class BasicPrompts
         {
             return false;
         }
-        else if(option.Equals("tak", StringComparison.OrdinalIgnoreCase) || option.Equals("t", StringComparison.OrdinalIgnoreCase))
+        else if(option.Equals("yes", StringComparison.OrdinalIgnoreCase) || option.Equals("y", StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
