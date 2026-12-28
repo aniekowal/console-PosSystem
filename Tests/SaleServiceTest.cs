@@ -26,7 +26,7 @@ public sealed class SaleServiceTest
     [InlineData("5900000000015", true , -1 , false)]
     [InlineData("5900000000015", true , 0 , false)]
     [InlineData("5900000000022", false , -1 , false)]
-    public void TryAdd_Test(string ean, bool validEan, int quantity, bool validQuantity)
+    public void TryAdd_Ean(string ean, bool validEan, int quantity, bool validQuantity)
     {
         (ProductStatus ps1, AddStatus as1) = _productService.TryAdd(new RawProduct("5901234123457","aaa","1,99"));
         (ProductStatus ps2, AddStatus as2) = _productService.TryAdd(new RawProduct("5900000000015","bbb","2,99"));
@@ -53,6 +53,34 @@ public sealed class SaleServiceTest
             Assert.Contains(_saleService.ReturnReadOnlyList(), x => x.Product.Ean == ean && x.Quantity == quantity);
         }
 
+    }
+
+    [Theory]
+    [InlineData(2,true)]
+    [InlineData (1,true)]
+    [InlineData(0,false)]
+    [InlineData(-1,false)]
+    public void TryEan_Product(int quantity, bool validQuantity)
+    {
+        RawProduct rawProduct = new RawProduct("5901234123457","aaa","1,99");
+        (ProductStatus ps1, AddStatus as1) = _productService.TryAdd(rawProduct);
+        Assert.Equal(ProductStatus.Success, ps1);
+        Assert.Equal(AddStatus.Success, as1);
+        Product? product = _productService.SearchByEan("5901234123457");
+
+        Assert.NotNull(product);
+        SaleStatus saleStatus = _saleService.TryAdd(product,quantity);
+
+        if(!validQuantity)
+        {
+            Assert.Equal(SaleStatus.InvalidQuantity, saleStatus);
+            Assert.Empty(_saleService.ReturnReadOnlyList());
+        }
+        else
+        {
+            Assert.Equal(SaleStatus.Success, saleStatus);
+            Assert.Contains(_saleService.ReturnReadOnlyList(), x => x.Product == product && x.Quantity == quantity);
+        }
     }
 
 }

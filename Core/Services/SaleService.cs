@@ -25,4 +25,11 @@ sealed public class SaleService
         if(added) return SaleStatus.Success;
         else return SaleStatus.InvalidQuantity;
     }
+
+    public SaleStatus TryAdd(Product product, int quantity)
+    {
+        bool added = _cart.TryAdd(product, quantity);
+        if(added) return SaleStatus.Success;
+        else return SaleStatus.InvalidQuantity;
+    }
 }
