@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using PosConsole.Core.DataBases;
 using PosConsole.Core.Enums;
 using PosConsole.Core.Types;
@@ -26,10 +27,20 @@ sealed public class SaleService
         else return SaleStatus.InvalidQuantity;
     }
 
-    public SaleStatus TryAdd(Product product, int quantity)
+    public SaleStatus TryAdd(Product product, int quantity=1)
     {
         bool added = _cart.TryAdd(product, quantity);
         if(added) return SaleStatus.Success;
         else return SaleStatus.InvalidQuantity;
     }
+
+    public void Delete(CartItem item) => _cart.Delete(item);
+    public SaleStatus TryChangeQuantity(CartItem item,int quantity)
+    {
+        if(_cart.TryChangeQuantity(item,quantity)) return SaleStatus.Success;
+        else return SaleStatus.InvalidQuantity;
+    }
+    public decimal GetSum() => _cart.GetSum();
+
+    public void NewCart() => _cart = new Cart();
 }

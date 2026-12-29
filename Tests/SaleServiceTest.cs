@@ -83,4 +83,35 @@ public sealed class SaleServiceTest
         }
     }
 
+    [Theory]
+    [InlineData(2,true)]
+    [InlineData (1,true)]
+    [InlineData(0,false)]
+    [InlineData(-1,false)]
+    public void TryChangeQuantity_Test(int quantity, bool validQuantity)
+    {
+        RawProduct rawProduct = new RawProduct("5901234123457","aaa","1,99");
+        (ProductStatus ps1, AddStatus as1) = _productService.TryAdd(rawProduct);
+        Assert.Equal(ProductStatus.Success, ps1);
+        Assert.Equal(AddStatus.Success, as1);
+
+        SaleStatus saleStatus1 = _saleService.TryAdd("5901234123457");
+        Assert.Equal(SaleStatus.Success, saleStatus1);
+
+
+        CartItem item = _saleService.ReturnReadOnlyList().First();
+        SaleStatus saleStatus2 =  _saleService.TryChangeQuantity(item, quantity);
+
+        if(validQuantity == true)
+        {
+            Assert.Equal(SaleStatus.Success,saleStatus2);
+            Assert.Equal(quantity,_saleService.ReturnReadOnlyList().First().Quantity);
+        }
+        else
+        {
+            Assert.Equal(SaleStatus.InvalidQuantity,saleStatus2);
+            Assert.Equal(1,_saleService.ReturnReadOnlyList().First().Quantity);
+        }
+    }
+
 }
