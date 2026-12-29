@@ -14,7 +14,7 @@ class BasicConsoleUI : IUserInterface
         {
             Console.WriteLine($"#{i++} --- {item}");
         }
-        Console.Write("Opcja: ");
+        Console.Write("Option: ");
         string? option = Console.ReadLine();
         int choseOption;
         bool successParse = int.TryParse(option,out choseOption);
@@ -24,11 +24,11 @@ class BasicConsoleUI : IUserInterface
 
     public RecoveryInitOption AskRecoveryOption()
     {
-        Console.WriteLine("Wybierz opcje: ");
-        Console.WriteLine("1 --- Reload glownego zapisu");
-        Console.WriteLine("2 --- Chose backup");
+        Console.WriteLine("Choose an option: ");
+        Console.WriteLine("1 --- Reload main save");
+        Console.WriteLine("2 --- Choose a backup");
         Console.WriteLine("3 --- Shutdown");
-        Console.Write("Opcja: ");
+        Console.Write("Option: ");
         string? option = Console.ReadLine();
         int choseOption;
         bool successParse = int.TryParse(option,out choseOption);
@@ -46,35 +46,35 @@ class BasicConsoleUI : IUserInterface
 
     public void PrintInitStatus(IOStatus ProductDBStatus)
     {
-        Console.WriteLine("Wynik wczytywania bazy danych");
-        Console.WriteLine($"Product Database --- {ProductDBStatus}");
+        Console.WriteLine("Database load result");
+        Console.WriteLine($"Product database --- {ProductDBStatus}");
 
     }
 
     public void PrintInitSuccess()
     {
-        Console.WriteLine("POPRAWNIE WCZYTANO BAZE DANYCH");
+        Console.WriteLine("DATABASE LOADED SUCCESSFULLY");
     }
 
     public void PrintRecoveryBackupListStatus(IOStatus status, int count)
     {
-        Console.WriteLine($"Listowanie backupow --- {status}");
-        Console.WriteLine($"Znaleziono {count} plików backapowych");
+        Console.WriteLine($"Backup listing --- {status}");
+        Console.WriteLine($"Backup files found: {count}");
     }
 
     public void PrintRecoveryStatus(RecoveryInitOption option, IOStatus saveStatus = IOStatus.NotStarted, string fileName = "")
     {
-        if(option== RecoveryInitOption.Reload)              Console.WriteLine($"Zakonczono ponownego wczytania save --- {saveStatus}");
-        else if(option == RecoveryInitOption.LoadBackup)    Console.WriteLine($"Pruba wczytania backup [{fileName}] --- {saveStatus}");
-        else if(option == RecoveryInitOption.Cancel)        Console.WriteLine($"Zakonczono prube przywracania");
-        else                                                Console.WriteLine("Nie wybrano poprawnej opcji");
+        if(option== RecoveryInitOption.Reload)              Console.WriteLine($"Save reload finished --- {saveStatus}");
+        else if(option == RecoveryInitOption.LoadBackup)    Console.WriteLine($"Backup load attempt [{fileName}] --- {saveStatus}");
+        else if(option == RecoveryInitOption.Cancel)        Console.WriteLine($"Recovery cancelled");
+        else                                                Console.WriteLine("Invalid option");
     }
 
     public void PrintNotImplemented(string info)
     {
         Console.Clear();
-        Console.WriteLine($"Opcja {info} nie jest dostepna");
-        Console.WriteLine("Nacisnij przycisk aby kontynuowac ---");
+        Console.WriteLine($"Option {info} is not available");
+        Console.WriteLine("Press any key to continue ---");
         Console.ReadKey();
     }
 }

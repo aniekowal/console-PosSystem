@@ -14,7 +14,7 @@ public sealed class CartItem
         }
         private set
         {
-            if (value < 1) throw new ArgumentOutOfRangeException(nameof(Quantity), $"Wartosc nie moze byc mniejsza lub rowna 1, wartosc argumentu {Quantity}");
+            if (value < 1) throw new ArgumentOutOfRangeException(nameof(Quantity), $"Quantity must be at least 1, but was {value}");
             _quantity = value;
         }
     }
