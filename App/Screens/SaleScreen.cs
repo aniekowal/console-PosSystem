@@ -13,7 +13,7 @@ sealed internal class SaleScreen
     private string _inputText;
     private string _message;
     private int _selectedOption;
-    private string[] _options = {"Cancel"};
+    private string[] _options = {"Delete","New Cart","Exit Sale","Finish","Cancel"};
     private SaleScreenSelector _saleScreenSelector;
     internal SaleScreen(SaleService saleService)
     {
@@ -29,66 +29,141 @@ sealed internal class SaleScreen
         {
             Draw(_saleService.ReturnReadOnlyList());
             var key = Console.ReadKey();
-            switch(_saleScreenSelector){
+            bool exit = false;
+            switch(_saleScreenSelector)
+            {
                 case SaleScreenSelector.Scan:
-                    if(char.IsAsciiDigit(key.KeyChar))
-                    {
-                        _inputText += key.KeyChar;
-                    }
-                    else if(key.Key == ConsoleKey.Backspace){
-                        if(string.IsNullOrEmpty(_inputText)) continue;
-                        _inputText = _inputText[..^1];
-                    }
-                    else if(key.Key == ConsoleKey.Enter)
-                    {
-                        SaleStatus saleStatus = _saleService.TryAdd(_inputText);
-
-                        if(saleStatus == SaleStatus.Success) _message = "Product Added";
-                        if(saleStatus == SaleStatus.ItemNotFound) _message = $"Product not found my ean {_inputText}";
-                        _inputText = "";
-                    }
-                    else if(key.Key == ConsoleKey.Escape)
-                    {
-                        _inputText = "";
-                        _saleService.NewCart();
-                        return;
-                    }
-                    else if(key.Key == ConsoleKey.O)
-                    {
-                        _selectedOption = 0;
-                        _saleScreenSelector = SaleScreenSelector.Option;
-                    }
+                    exit = HandleScan(key);
                     break;
                 case SaleScreenSelector.Option:
-                    switch(key.Key)
-                    {
-                        case ConsoleKey.DownArrow :
-                            _selectedOption = (_selectedOption+1) % _options.Count();
-                            break;
-                        case ConsoleKey.UpArrow:
-                            _selectedOption = (_selectedOption-1+_options.Count()) % _options.Count();
-                            break;
-                        case ConsoleKey.Escape:
-                            _saleScreenSelector = SaleScreenSelector.Scan;
-                            break;
-                        case ConsoleKey.Enter:
-                            switch (_options[_selectedOption])
-                            {
-                                case "Cancel":
-                                    break;
-                            }
-                            _saleScreenSelector = SaleScreenSelector.Scan;
-                            break;
-                        default:
-                            break;
-
-                    }
+                    exit = HandleOption(key);
                     break;
-
-
+                case SaleScreenSelector.Delete:
+                    HandleDeletion(key);
+                    break;
             }
+            if(exit) return;
         }
     }
+
+    // Handle... methods return true when the sale screen should be closed
+    private bool HandleScan(ConsoleKeyInfo key)
+    {
+        if(char.IsAsciiDigit(key.KeyChar))
+        {
+            _inputText += key.KeyChar;
+        }
+        else if(key.Key == ConsoleKey.Backspace){
+            if(string.IsNullOrEmpty(_inputText)) return false;
+            _inputText = _inputText[..^1];
+        }
+        else if(key.Key == ConsoleKey.Enter)
+        {
+            SaleStatus saleStatus = _saleService.TryAdd(_inputText);
+
+            if(saleStatus == SaleStatus.Success) _message = "Product Added";
+            if(saleStatus == SaleStatus.ItemNotFound) _message = $"Product not found my ean {_inputText}";
+            _inputText = "";
+        }
+        else if(key.Key == ConsoleKey.Escape)
+        {
+            _inputText = "";
+            _saleService.NewCart();
+            return true;
+        }
+        else if(key.Key == ConsoleKey.O)
+        {
+            _selectedOption = 0;
+            _saleScreenSelector = SaleScreenSelector.Option;
+        }
+        return false;
+    }
+
+    private bool HandleOption(ConsoleKeyInfo key)
+    {
+        switch(key.Key)
+        {
+            case ConsoleKey.DownArrow :
+                _selectedOption = (_selectedOption+1) % _options.Count();
+                break;
+            case ConsoleKey.UpArrow:
+                _selectedOption = (_selectedOption-1+_options.Count()) % _options.Count();
+                break;
+            case ConsoleKey.Escape:
+                _saleScreenSelector = SaleScreenSelector.Scan;
+                break;
+            case ConsoleKey.Enter:
+                switch (_options[_selectedOption])
+                {
+                    case "Cancel":
+                        _saleScreenSelector = SaleScreenSelector.Scan;
+                        break;
+                    case "Exit Sale":
+                        _saleScreenSelector = SaleScreenSelector.Scan;
+                        _saleService.NewCart();
+                        return true;
+                    case "New Cart":
+                        _saleService.NewCart();
+                        _saleScreenSelector = SaleScreenSelector.Scan;
+                        break;
+                    case "Finish":
+                        if(!_saleService.ReturnReadOnlyList().Any())
+                        {
+                            _message="Cart is empty\nFinish cant be done";
+                            _saleScreenSelector = SaleScreenSelector.Scan;
+                            break;
+                        }
+                        else
+                        {
+                            _message=$"Sold\nTotal cost: {_saleService.GetSum()}";
+                            _saleService.NewCart();
+                            _saleScreenSelector = SaleScreenSelector.Scan;
+                            break;
+                        }
+                    case "Delete":
+                        if(!_saleService.ReturnReadOnlyList().Any())
+                        {
+                            _message="Cart is empty\nDelete method cant be done";
+                            _saleScreenSelector = SaleScreenSelector.Scan;
+                            break;
+                        }
+                        else
+                        {
+                            _saleScreenSelector = SaleScreenSelector.Delete;
+                            break;
+                        }
+                }
+                break;
+            default:
+                break;
+
+        }
+        return false;
+    }
+
+    private void HandleDeletion(ConsoleKeyInfo key)
+    {
+        int length = _saleService.ReturnReadOnlyList().Count();
+        switch(key.Key)
+        {
+            case ConsoleKey.DownArrow :
+                _selectedOption = (_selectedOption+1) % length;
+                break;
+            case ConsoleKey.UpArrow:
+                _selectedOption = (_selectedOption-1+length) % length;
+                break;
+            case ConsoleKey.Escape:
+                _saleScreenSelector = SaleScreenSelector.Scan;
+                break;
+            case ConsoleKey.Enter:
+                _saleService.Delete(_saleService.ReturnReadOnlyList()[_selectedOption]);
+                length--;
+                if(length == 0) _saleScreenSelector = SaleScreenSelector.Scan;
+                else if(_selectedOption >= length) _selectedOption = length - 1;
+                break;
+        }
+    }
+
 
     internal void Draw(IReadOnlyList<CartItem> cartItems)
     {
@@ -122,9 +197,31 @@ sealed internal class SaleScreen
                 new Layout("Sum").Size(3)
             );
 
-            foreach(var item in cartItems)
+            // later: add the change quantity mode here
+            bool isSelecting = _saleScreenSelector == SaleScreenSelector.Delete;
+
+            // 3 - sum panel, 2 - cart panel frame, 3 - table header
+            int visibleRows = Math.Max(1, Console.WindowHeight - 3 - 2 - 3);
+            int firstRow = Math.Max(0, cartItems.Count - visibleRows);
+            if (isSelecting && _selectedOption < firstRow) firstRow = _selectedOption;
+            int lastRow = Math.Min(cartItems.Count, firstRow + visibleRows);
+
+            // a wrapped name would take two lines, so long names are cut
+            // the cart has 2/3 of the width, 34 - frames, padding and the other columns
+            int maxNameLength = Math.Max(10, Console.WindowWidth * 2 / 3 - 34);
+
+            for (int i = firstRow; i < lastRow; i++)
             {
-                cartItemTable.AddRow(Markup.Escape(item.Product.Name), item.Product.Price.ToString("F2"), item.Quantity.ToString());
+                string name = cartItems[i].Product.Name;
+                if (name.Length > maxNameLength) name = name[..(maxNameLength - 3)] + "...";
+                name = Markup.Escape(name);
+                string price = cartItems[i].Product.Price.ToString("F2");
+                string quantity = cartItems[i].Quantity.ToString();
+
+                if (isSelecting && i == _selectedOption)
+                    cartItemTable.AddRow($"[invert]> {name}[/]", $"[invert]{price}[/]", $"[invert]{quantity}[/]");
+                else
+                    cartItemTable.AddRow(name, price, quantity);
             }
             screen["Left"]["CartItemTab"].Update(new Panel(cartItemTable).Header("Cart").Expand());
 
@@ -156,6 +253,9 @@ sealed internal class SaleScreen
                     lines += i == _selectedOption ? $"[invert]> {name}[/]\n" : $"  {name}\n";
                 }
                 screen["Right"].Update(new Panel(new Markup(lines)).Header("Options").Expand());
+                break;
+            case SaleScreenSelector.Delete:
+                screen["Right"].Update(new Panel(new Markup("Enter - delete\nEsc - back")).Header("Delete").Expand());
                 break;
         }
         AnsiConsole.Write(screen);
