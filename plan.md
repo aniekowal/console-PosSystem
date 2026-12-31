@@ -4,7 +4,7 @@ A console POS in .NET 10. It started as a C# exercise and is meant to become a p
 
 **Done =** two features work: product management and sales. After that, occasional development.
 
-**Deadlines:** cart and sales with tests by 2026-12-30, final fixes on 2026-12-31. From January 2027: learning SQL, EF Core and ASP.NET.
+**Deadlines:** cart and sales with tests by 2026-12-30 (done), final fixes by 2027-01-03. After that: learning SQL, EF Core and ASP.NET.
 
 ## Architecture
 
@@ -77,19 +77,23 @@ After each screen: remove the moved methods from `IUserInterface` / `BasicConsol
 1. [X] Product menu → `ProductMenuScreen`
 2. [X] Cleanup after the product menu: remove `ProductManagementService` and the `PM...` methods from `IUserInterface` / `BasicConsoleUI`
 3. [X] Main menu → `MainMenuScreen` (in Spectre.Console)
-4. [ ] Sales
+4. [X] Sales
    - [X] `Cart` and `CartItem` in Core + tests
-   - [ ] `SaleService` in Core: product by EAN → cart, statuses + tests
-   - [ ] `SaleScreen` in Spectre.Console, remove `SaleService` from App
+   - [X] `SaleService` in Core: product by EAN → cart, statuses + tests
+   - [X] `SaleScreen` in Spectre.Console, remove `SaleService` from App
 5. [X] Initialization: loading and backup listing moved to Core, recovery loop as `InitScreen`
 6. [ ] Remove `IUserInterface` and `BasicConsoleUI`
 7. [ ] (optional) Facade in Core: creates databases and services, databases become `internal`
 8. [X] Core as a separate project (class library) in the solution – classes used by App must be `public`
 
-## Fixes for 2026-12-31
+## Fixes by 2027-01-03
 - [ ] A database loaded from a backup is not marked as modified, so it cannot be saved to `save.json` without editing something first.
 - [ ] `Cart.TryAdd`: `Append(...).ToList()` replaces the list, so a read-only list returned earlier shows the old state.
 - [ ] Remove the unused `JsonMethodsResult` enum.
+- [ ] `SaleScreen`: finish and check adding several items at once (`5`, `*`, EAN, Enter).
+- [ ] `SaleScreen`: clear the typed text and the last message when a sale ends; set the message after deleting an item.
+- [ ] `SaleScreen`: ignore Enter on an empty EAN; reset the selection when entering `Delete`.
+- [ ] `SaleScreen`: `ReadKey(true)`, typos in messages, unused `using`.
 - [X] Typos in `InitScreen` messages.
 
 ## Decisions
