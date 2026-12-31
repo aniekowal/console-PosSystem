@@ -9,11 +9,13 @@ namespace PosConsole.App.Screens;
 
 sealed internal class SaleScreen
 {
+    private const int MaxQuantityDigits = 3;
     private SaleService _saleService;
     private string _inputText;
     private string _message;
     private int _selectedOption;
-    private string[] _options = {"Delete","New Cart","Exit Sale","Finish","Cancel"};
+    private int _quantity = 1;
+    private string[] _options = {"Delete","Change Quantity","New Cart","Exit Sale","Finish","Cancel"};
     private SaleScreenSelector _saleScreenSelector;
     internal SaleScreen(SaleService saleService)
     {
@@ -41,6 +43,9 @@ sealed internal class SaleScreen
                 case SaleScreenSelector.Delete:
                     HandleDeletion(key);
                     break;
+                case SaleScreenSelector.ChangeQuantity:
+                    HandleChangeQuantity(key);
+                    break;
             }
             if(exit) return;
         }
@@ -59,21 +64,34 @@ sealed internal class SaleScreen
         }
         else if(key.Key == ConsoleKey.Enter)
         {
-            SaleStatus saleStatus = _saleService.TryAdd(_inputText);
+            SaleStatus saleStatus = _saleService.TryAdd(_inputText, _quantity);
 
             if(saleStatus == SaleStatus.Success) _message = "Product Added";
             if(saleStatus == SaleStatus.ItemNotFound) _message = $"Product not found my ean {_inputText}";
+            _inputText = "";
+            _quantity = 1;
+        }
+        else if(key.KeyChar == '*')
+        {
+            // quantity for the next product: 5 * EAN Enter
+            if(_inputText.Length <= MaxQuantityDigits && int.TryParse(_inputText, out int quantity) && quantity > 0)
+            {
+                _quantity = quantity;
+            }
+            else _message = "Invalid quantity";
             _inputText = "";
         }
         else if(key.Key == ConsoleKey.Escape)
         {
             _inputText = "";
+            _quantity = 1;
             _saleService.NewCart();
             return true;
         }
         else if(key.Key == ConsoleKey.O)
         {
             _selectedOption = 0;
+            _quantity = 1;
             _saleScreenSelector = SaleScreenSelector.Option;
         }
         return false;
@@ -132,6 +150,21 @@ sealed internal class SaleScreen
                             _saleScreenSelector = SaleScreenSelector.Delete;
                             break;
                         }
+                    case "Change Quantity":
+                        if(!_saleService.ReturnReadOnlyList().Any())
+                        {
+                            _message="Cart is empty\nUnavaible to chagne quantity";
+                            _saleScreenSelector = SaleScreenSelector.Scan;
+                            break;
+                        }
+                        else
+                        {
+                            _selectedOption = 0;
+                            _inputText = "";
+                            _message = "";
+                            _saleScreenSelector = SaleScreenSelector.ChangeQuantity;
+                            break;
+                        }
                 }
                 break;
             default:
@@ -165,6 +198,41 @@ sealed internal class SaleScreen
     }
 
 
+    private void HandleChangeQuantity(ConsoleKeyInfo key)
+    {
+        IReadOnlyList<CartItem> cartItems = _saleService.ReturnReadOnlyList();
+        if(char.IsAsciiDigit(key.KeyChar))
+        {
+            if(_inputText.Length < MaxQuantityDigits) _inputText += key.KeyChar;
+            return;
+        }
+        switch(key.Key)
+        {
+            case ConsoleKey.DownArrow:
+                _selectedOption = (_selectedOption+1) % cartItems.Count;
+                break;
+            case ConsoleKey.UpArrow:
+                _selectedOption = (_selectedOption-1+cartItems.Count) % cartItems.Count;
+                break;
+            case ConsoleKey.Backspace:
+                if(_inputText.Length > 0) _inputText = _inputText[..^1];
+                break;
+            case ConsoleKey.Escape:
+                _inputText = "";
+                _saleScreenSelector = SaleScreenSelector.Scan;
+                break;
+            case ConsoleKey.Enter:
+                if(int.TryParse(_inputText, out int quantity)
+                    && _saleService.TryChangeQuantity(cartItems[_selectedOption], quantity) == SaleStatus.Success)
+                {
+                    _message = "Quantity changed";
+                }
+                else _message = "Invalid quantity";
+                _inputText = "";
+                break;
+        }
+    }
+
     internal void Draw(IReadOnlyList<CartItem> cartItems)
     {
         Console.Clear();
@@ -197,8 +265,8 @@ sealed internal class SaleScreen
                 new Layout("Sum").Size(3)
             );
 
-            // later: add the change quantity mode here
-            bool isSelecting = _saleScreenSelector == SaleScreenSelector.Delete;
+            bool isSelecting = _saleScreenSelector == SaleScreenSelector.Delete
+                || _saleScreenSelector == SaleScreenSelector.ChangeQuantity;
 
             // 3 - sum panel, 2 - cart panel frame, 3 - table header
             int visibleRows = Math.Max(1, Console.WindowHeight - 3 - 2 - 3);
@@ -242,7 +310,8 @@ sealed internal class SaleScreen
                     new Layout("Ean Reader").Size(3),
                     new Layout("Last Action")
                 );
-                screen["Ean Reader"].Update(new Panel(new Markup($"EAN: {_inputText}")).Expand());
+                string prefix = _quantity > 1 ? $"{_quantity} x " : "EAN: ";
+                screen["Ean Reader"].Update(new Panel(new Markup($"{prefix}{_inputText}")).Expand());
                 screen["Last Action"].Update(new Panel(new Markup($"{Markup.Escape(_message)}")).Expand());
                 break;
             case SaleScreenSelector.Option:
@@ -256,6 +325,14 @@ sealed internal class SaleScreen
                 break;
             case SaleScreenSelector.Delete:
                 screen["Right"].Update(new Panel(new Markup("Enter - delete\nEsc - back")).Header("Delete").Expand());
+                break;
+            case SaleScreenSelector.ChangeQuantity:
+                screen["Right"].SplitRows(
+                    new Layout("New Quantity").Size(3),
+                    new Layout("Change Info")
+                );
+                screen["New Quantity"].Update(new Panel(new Markup($"Quantity: {_inputText}")).Expand());
+                screen["Change Info"].Update(new Panel(new Markup($"Enter - change\nEsc - back\n\n{Markup.Escape(_message)}")).Header("Change quantity").Expand());
                 break;
         }
         AnsiConsole.Write(screen);

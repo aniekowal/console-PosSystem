@@ -4,6 +4,7 @@ public enum SaleScreenSelector
 {
     Scan,
     Option,
-    Delete
+    Delete,
+    ChangeQuantity
 
 }
