@@ -6,12 +6,12 @@ using Spectre.Console;
 
 class MainMenuScreen
 {
-    private readonly SaleService _saleService;
+    private readonly SaleScreen _saleScreen;
     private readonly ProductMenuScreen _productMenuScreen;
 
-    public MainMenuScreen(SaleService saleService, ProductMenuScreen productMenuService)
+    public MainMenuScreen(SaleScreen saleScreen, ProductMenuScreen productMenuService)
     {
-        _saleService = saleService;
+        _saleScreen = saleScreen;
         _productMenuScreen = productMenuService;
     }
 
@@ -29,7 +29,7 @@ class MainMenuScreen
             switch (option)
             {
                 case MainMenuSelector.NewCard:
-                    _saleService.Run();
+                    _saleScreen.Run();
                     break;
                 case MainMenuSelector.ProductDB:
                     await _productMenuScreen.RunAsync();
